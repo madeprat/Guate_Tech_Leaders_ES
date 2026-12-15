@@ -109,9 +109,33 @@ function doPost(e) {
       }catch(err){}
       req.getRange(n,6).setValue(state);append_(comm,[now,d.ref,'Acuse de recibo',state]);
     }else req.getRange(n,6).setValue('Desactivado');
+    // Aviso independiente del acuse. La dirección se configura en privado.
+    // El aviso nunca contiene datos personales del participante.
+    try { avisarAdmin_(props,ss,comm,d.ref); }
+    catch(err){ console.error('No se pudo registrar el aviso administrativo'); }
     return json_({ok:true,referencia:d.ref});
   }catch(err){console.error('Error de registro V1 (sin datos personales)');return json_({ok:false,code:'SERVER_ERROR'});}
   finally{lock.releaseLock();}
 }
 function activarAcuses(){if(Session.getEffectiveUser().getEmail().toLowerCase()!==GTL.owner)throw Error('Cuenta incorrecta');PropertiesService.getScriptProperties().setProperty('SEND_ACK','true');}
 function desactivarAcuses(){PropertiesService.getScriptProperties().setProperty('SEND_ACK','false');}
+
+function avisarAdmin_(props,ss,comm,ref){
+  const to=String(props.getProperty('ADMIN_EMAIL')||'').trim();
+  if(!to)return;
+  let state='No enviado: cuota o error';
+  try {
+    if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to))state='Configuración no válida';
+    else if(MailApp.getRemainingDailyQuota()>0){
+      MailApp.sendEmail({to:to,subject:'502 Tech 34 · Nueva solicitud · '+ref,body:'Se ha registrado una nueva solicitud de participación.\n\nReferencia: '+ref+'\nRevisa el registro privado en Google Sheets: '+ss.getUrl()+'\n\nEste aviso no confirma la participación.',name:'502 Tech 34',replyTo:GTL.owner});
+      state='Enviado';
+    }
+  }catch(err){}
+  append_(comm,[new Date(),ref,'Aviso administrador',state]);
+}
+function probarAvisoAdministrador(){
+  if(Session.getEffectiveUser().getEmail().toLowerCase()!==GTL.owner)throw Error('Cuenta incorrecta');
+  const props=PropertiesService.getScriptProperties(),ss=SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+  if(!props.getProperty('ADMIN_EMAIL'))throw Error('Configura ADMIN_EMAIL en propiedades del script');
+  avisarAdmin_(props,ss,ss.getSheetByName('Comunicaciones'),'PRUEBA-ADMIN');
+}
