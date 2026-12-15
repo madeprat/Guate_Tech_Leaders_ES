@@ -134,6 +134,8 @@ function confirmar(form, datos, porCorreo) {
         : 'Te escribiré personalmente en los próximos días para confirmar tu plaza y la modalidad. La fecha exacta la conocerás antes de que se publique.'}</p>
       <p style="margin:0;font-size:14.5px;color:var(--suave)">Guarda la referencia: la usaremos en todas las comunicaciones de la primera mesa.</p>
     </div>`;
+   } else if(tipo==='retorno'){
+    html='<div class="recibido" role="status" tabindex="-1"><h3>'+(porCorreo?'Solicitud preparada':'Solicitud recibida')+'</h3><p>'+(porCorreo?'Envía el correo preparado para completar tu solicitud.':'Revisaremos tu solicitud y te escribiremos para confirmar los encuentros.')+'</p><p>Referencia: <b>'+escapar(datos.referencia||'')+'</b></p>'+(porCorreo?'<textarea readonly aria-label="Datos de la solicitud" rows="6">'+escapar(Object.entries(datos).map(([k,v])=>k+': '+v).join('\n'))+'</textarea>':'')+'</div>';
   } else if (tipo === 'institucion' || tipo === 'colaborador') {
     const nombre = (datos.nombre || '').split(' ')[0];
     html = `<div class="recibido" role="status" tabindex="-1">
@@ -155,7 +157,7 @@ function confirmar(form, datos, porCorreo) {
         : 'Lo leo personalmente y te respondo en los próximos días.'}</p>
     </div>`;
   }
-  if(['institucion','colaborador'].includes(tipo)&&porCorreo){const old=caja.querySelector('.recibido');if(old)old.remove();caja.insertAdjacentHTML('beforeend',html);caja.querySelector('.recibido').focus();return;}
+  if(['institucion','colaborador','retorno'].includes(tipo)&&porCorreo){const old=caja.querySelector('.recibido');if(old)old.remove();caja.insertAdjacentHTML('beforeend',html);caja.querySelector('.recibido').focus();return;}
   caja.innerHTML = html;
   const r = caja.querySelector('.recibido');
   if (r) r.focus();
@@ -164,7 +166,7 @@ function confirmar(form, datos, porCorreo) {
 document.querySelectorAll('form[data-tipo]').forEach(form => {
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (['prerreserva','inscripcion','institucion','colaborador'].includes(form.dataset.tipo)) {
+    if (['prerreserva','inscripcion','institucion','colaborador','retorno'].includes(form.dataset.tipo)) {
       const marcados = form.querySelectorAll('input[name=encuentros]');
       if (marcados.length && !form.querySelector('input[name=encuentros]:checked')) {
         avisar('Elige al menos un encuentro.', form.parentElement);
@@ -177,7 +179,7 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
         campo.type = 'hidden'; campo.name = 'referencia';
         form.appendChild(campo);
       }
-      if (!campo.value) campo.value = form.dataset.tipo === 'institucion' ? referencia().replace('GTL-27-','INST-') : form.dataset.tipo==='colaborador'?referencia().replace('GTL-27-','COL-'):referencia();
+      if (!campo.value) campo.value = form.dataset.tipo === 'institucion' ? referencia().replace('GTL-27-','INST-') : form.dataset.tipo==='colaborador'?referencia().replace('GTL-27-','COL-'):form.dataset.tipo==='retorno'?referencia().replace('GTL-27-','RET-'):referencia();
     }
     const fd = new FormData(form);
     const datos = Object.fromEntries(fd.entries());
@@ -189,11 +191,8 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
     if(form.dataset.tipo==='colaborador'&&!form.querySelector('input[name=misiones]:checked')){
       avisar('Elige al menos una forma de colaborar.',form.parentElement);form.querySelector('input[name=misiones]').focus();return;
     }
-    if(form.dataset.tipo==='colaborador'&&fd.getAll('misiones').includes('Acogida y logística en Madrid')&&String(datos.pais||'').trim().toLowerCase()!=='españa'){
-      avisar('La acogida y logística requiere estar en España. Elige otra misión remota o indícanoslo por correo si viajarás a Madrid.',form.parentElement);return;
-    }
     ['encuentros', 'formas','misiones'].forEach(k => { if (fd.getAll(k).length) datos[k] = fd.getAll(k).join(', '); });
-    if (form.dataset.tipo === 'inscripcion' && datos.consent) {
+    if (['inscripcion','retorno'].includes(form.dataset.tipo) && datos.consent) {
       datos.consent = 'Acepto el tratamiento de mis datos para valorar mi solicitud, contactarme y gestionar mi participación en los encuentros.';
       fd.set('consent', datos.consent);
     } else if (form.dataset.tipo === 'institucion' && datos.consent) {
@@ -204,12 +203,12 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
     } else {
       delete datos.consent;
     }
-    if(['institucion','colaborador'].includes(form.dataset.tipo)&&datos.principios){datos.principios='V1.0: Sin captación comercial, académica o de talento; confidencialidad y privacidad; independencia, sin agenda política ni exclusividad institucional.';fd.set('principios',datos.principios);}
+    if(['institucion','colaborador'].includes(form.dataset.tipo)&&datos.principios){datos.principios='V1.0: Sin captación comercial, académica o de personal para fines propios; confidencialidad y privacidad; independencia, sin agenda política ni exclusividad institucional.';fd.set('principios',datos.principios);}
     const asunto = (form.dataset.asunto || 'Contacto') + (datos.referencia ? ' · ' + datos.referencia : '');
 
     // Registro de participación: POST simple para evitar preflight CORS.
     // No declarar éxito sin confirmación JSON del servidor.
-    if (['inscripcion','institucion','colaborador'].includes(form.dataset.tipo) && CONFIG.registroGoogleActivo && CONFIG.registroGoogle) {
+    if (['inscripcion','institucion','colaborador','retorno'].includes(form.dataset.tipo) && CONFIG.registroGoogleActivo && CONFIG.registroGoogle) {
       const btn = form.querySelector('button[type=submit]');
       if (btn.disabled) return;
       const original = btn.textContent;
@@ -217,7 +216,7 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
       const params = new URLSearchParams(Object.entries(datos));
       params.set('tipo', form.dataset.tipo);
       try {
-        if(['institucion','colaborador'].includes(form.dataset.tipo)) {
+        if(['institucion','colaborador','retorno'].includes(form.dataset.tipo)) {
           const health=await fetch(CONFIG.registroGoogle,{credentials:'omit',cache:'no-store'});
           if(!health.ok)throw Error('HTTP');
           const caps=await health.json();
