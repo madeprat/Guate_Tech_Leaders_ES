@@ -65,6 +65,7 @@ function adminInscripcion(id,estado){
      const cons=adminConsentimientoIns_(ss,rr[i]);
      if(!p||p[11]!=='Validado'||!cons)throw Error('Antes de confirmar, valida el perfil y acredita el tratamiento de datos.');
      if(!GTL.modes.includes(String(rr[i][3])))throw Error('Completa la modalidad en Sheets antes de confirmar.');
+     if(!eventoId_(rr[i][2]))throw Error('Encuentro no identificado. Revisa el ID antes de confirmar.');
    }
    sh.getRange(i+2,6).setValue(estado);append_(ss.getSheetByName('Auditoria'),[new Date(),id,'Inscripción · '+estado]);return true;
  });
@@ -77,12 +78,15 @@ function adminConfirmarCorreo(id){
    if(!p||p[11]!=='Validado')throw Error('El perfil no está validado.');
    const consent=adminConsentimientoIns_(ss,ins);
    if(!consent)throw Error('Falta acreditar el tratamiento de datos.');
-   const comm=ss.getSheetByName('Comunicaciones'),tipo='Confirmación de plaza · '+ins[2];
-   if(rows_(comm).some(r=>r[1]===id&&r[2]===tipo&&['Enviado','En curso','Resultado incierto'].includes(r[3])))throw Error('Ya existe un intento de envío. Revisa Comunicaciones antes de repetir.');
+   const eventId=eventoId_(ins[2]);
+   if(!eventId)throw Error('Encuentro no identificado. Revisa el ID en Inscripciones antes de enviar.');
+   const message=correoParticipante_('confirmacion',String(p[3]),String(p[2]),String(ins[7]),[eventId],String(ins[3]));
+   const comm=ss.getSheetByName('Comunicaciones'),tipo='Confirmación de plaza · '+eventId;
+   if(rows_(comm).some(r=>r[1]===id&&String(r[2]).startsWith('Confirmación de plaza · ')&&['Enviado','En curso','Resultado incierto'].includes(r[3])))throw Error('Ya existe un intento de envío. Revisa Comunicaciones antes de repetir.');
    if(MailApp.getRemainingDailyQuota()<1)throw Error('Cuota de correo agotada.');
    const n=append_(comm,[new Date(),id,tipo,'En curso']);SpreadsheetApp.flush();
    try{
-     MailApp.sendEmail({to:String(p[3]),subject:'502 Tech 34 · Participación confirmada',body:'Hola, '+String(p[2]).split(' ')[0]+':\n\nTu participación en el encuentro del '+GTL.events[ins[2]]+' está confirmada. Modalidad indicada: '+ins[3]+'.\nTe comunicaremos los detalles de sede o conexión por correo.\n\nReferencia: '+ins[7]+'\nGuatemala Tech Leaders España\n'+GTL.site,name:'502 Tech 34',replyTo:GTL.owner});
+     MailApp.sendEmail(message);
      comm.getRange(n,4).setValue('Enviado');append_(ss.getSheetByName('Auditoria'),[new Date(),id,'Confirmación enviada']);return true;
    }catch(e){comm.getRange(n,4).setValue('Resultado incierto');throw Error('No se pudo verificar el envío. Revisa el buzón antes de repetir.');}
  });
