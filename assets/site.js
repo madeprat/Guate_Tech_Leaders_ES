@@ -55,6 +55,13 @@ async function copiar(btn) {
 document.querySelectorAll('[data-compartir]').forEach(btn => {
   btn.addEventListener('click', async () => {
     const tipo = btn.dataset.compartir;
+    if (tipo === 'nativo') {
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Guatemala Tech Leaders España', text: TEXTO_COMPARTIR, url: SITIO }); } catch (e) {}
+        return;
+      }
+      return copiar(btn);
+    }
     if (tipo === 'copiar') return copiar(btn);
     if (tipo === 'whatsapp') {
       window.open('https://wa.me/?text=' + encodeURIComponent(TEXTO_COMPARTIR + ' ' + SITIO), '_blank', 'noopener');

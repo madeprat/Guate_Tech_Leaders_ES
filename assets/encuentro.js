@@ -11,7 +11,7 @@
   const lugar = e.sede ? e.sede : 'Madrid';
   const url = `${SITIO}encuentro-${id}.html`;
 
-  $('[data-e=ante]').textContent = `Etapa ${e.etapa} de 3 · ${e.dia} de ${e.mes} de ${e.anio}`;
+  $('[data-e=ante]').textContent = `${cap(e.orden)} encuentro · ${e.dia} de ${e.mes} de ${e.anio}`;
   $('[data-e=lema]').textContent = e.lema;
   $('[data-e=entrada]').textContent = e.entrada;
   $('[data-e=cuando]').textContent = `${cap(semana)} ${e.dia} de ${e.mes} · 19:00 · ${lugar} y online`;
@@ -57,6 +57,6 @@
   /* Otros encuentros */
   $('[data-e=otros]').innerHTML = Object.keys(EVENTOS).filter(k => k !== id).map(k => {
     const o = EVENTOS[k];
-    return `<a class="otro" href="./encuentro-${k}.html"><span class="eti">Etapa ${o.etapa} · ${o.dia} de ${o.mes}</span><b>${esc(o.lema)}</b></a>`;
+    return `<a class="otro" href="./encuentro-${k}.html"><span class="eti">${cap(o.orden)} encuentro · ${o.dia} de ${o.mes}</span><b>${esc(o.lema)}</b></a>`;
   }).join('');
 })();

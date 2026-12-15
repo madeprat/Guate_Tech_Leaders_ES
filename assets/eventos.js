@@ -21,27 +21,25 @@ const EVENTOS = {
 
 /* Datos de cada encuentro: kit de difusión, nota de prensa y página del encuentro (encuentro-AAAA-MM.html).
    - sede / anfitrion: rellenar cuando se confirmen.
-   - lema / etapa / entrada: cada encuentro es una etapa en la construcción de la comunidad.
+   - lema / entrada: el lema propio de cada encuentro y una frase que lo acompaña.
+     (502 Conecta, 502 Transforma y 502 Trasciende son las líneas permanentes de la iniciativa, no lemas de encuentro.)
    - lecturas: enlaces recomendados para llegar con contexto. Formato:
        { titulo: "Título", fuente: "Quién lo publica", url: "https://..." }   */
 Object.assign(EVENTOS["2027-03"], {
   orden: "primer", fecha: "2027-03-18", dia: "18", mes: "marzo", anio: "2027", sede: "", anfitrion: "",
-  lema: "502 Conecta.",
-  etapa: "1",
-  entrada: "Nos encontramos, nos reconocemos y ponemos nombre a lo que nos une.",
+  lema: "Que se note el 502.",
+  entrada: "El primer encuentro del año. Que se vea cuánto talento guatemalteco hay en la tecnología de España.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-06"], {
   orden: "segundo", fecha: "2027-06-17", dia: "17", mes: "junio", anio: "2027", sede: "", anfitrion: "",
-  lema: "502 Transforma.",
-  etapa: "2",
+  lema: "Hagamos que suceda.",
   entrada: "De conocernos a hacer cosas juntos: apoyarnos, abrir puertas y compartir lo que sabemos.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-12"], {
   orden: "tercer", fecha: "2027-12-16", dia: "16", mes: "diciembre", anio: "2027", sede: "", anfitrion: "",
-  lema: "502 Trasciende.",
-  etapa: "3",
-  entrada: "Lo construido deja huella, en nuestras organizaciones y en quienes vienen detrás.",
+  lema: "Esto apenas empieza.",
+  entrada: "Cerramos el año con lo que hemos construido y la mirada puesta en lo que viene.",
   lecturas: []
 });

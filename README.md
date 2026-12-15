@@ -14,6 +14,7 @@ Las primeras líneas de `assets/site.js` contienen el correo de contacto, el Lin
 - `apuntate.html`: inscripción a los encuentros.
 - `la-iniciativa.html`: razón de ser, lo que nos mueve, cómo funciona, principios y origen (impulsora y preguntas frecuentes desplegables).
 - `posicion.html`: por qué hace falta.
+- `invita.html`: ayúdanos a descubrir talento (a quién buscamos y botón para compartir).
 - `instituciones.html`: cómo sumarse como institución (la oportunidad, el ecosistema, tres formas de colaborar —conectar, colaborar, acoger—, el primer ciclo 2027 y formulario).
 - `assets/docs/terminos-colaboracion.pdf`: términos de colaboración descargables (principios, formas, qué recibe la institución, cómo se trabaja y ficha de colaboración). Se genera desde `docs-src/terminos-colaboracion.html` con `python3 docs-src/generar-pdf.py`.
 - `encuentro-2027-03.html`, `encuentro-2027-06.html`, `encuentro-2027-12.html`: página de cada encuentro (lema y etapa, fecha, qué puedes hacer, recursos, lecturas, instituciones que lo acompañan y los otros encuentros). Se rellenan solas con `assets/eventos.js`; tras cambiar un lema o una entrada, ejecutar `python3 docs-src/generar-encuentros.py` para actualizar el título y la vista previa al compartir. La plantilla está en `docs-src/plantilla-encuentro.html`.
