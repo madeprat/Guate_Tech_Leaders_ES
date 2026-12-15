@@ -23,6 +23,18 @@
 <link rel="apple-touch-icon" href="./assets/img/icon-180.png">
 <link rel="preload" href="./assets/fonts/librefranklin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/style.css">
+<style>
+/* Difusión: mensajes personalizados por canal, sin dependencias externas. */
+.invita-canal{display:inline-flex;align-items:center;font:inherit;font-size:15px;font-weight:600;background:#fff;color:var(--azul);border:1.5px solid var(--linea);border-radius:7px;padding:10px 16px;text-decoration:none}
+.invita-canal:hover{border-color:var(--azul)}
+.invita-publicacion{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:24px;text-align:left;margin:24px auto 0;max-width:660px}
+.invita-publicacion[hidden]{display:none}
+.invita-publicacion h3{margin:0 0 8px}
+.invita-publicacion p{font-size:15px;color:var(--suave)}
+.invita-publicacion textarea{width:100%;font:inherit;font-size:15px;line-height:1.6;border:1.5px solid var(--linea);border-radius:7px;padding:14px;color:var(--tinta);resize:vertical}
+.invita-publicacion .botones{margin-top:12px}
+.invita-publicacion .invita-estado{font-size:14px;color:var(--azul-osc);margin:10px 0 0}
+</style>
 </head>
 <body>
 <a class="salto" href="#principal">Ir al contenido</a>
@@ -60,9 +72,29 @@
   <div class="wrap" style="max-width:820px;text-align:center">
     <h2 class="grande">No necesitas formar parte para hacer que esto suceda.</h2>
     <p class="entrada" style="margin:18px auto 30px;max-width:40ch">Compartir esta iniciativa con la persona adecuada también es una forma de contribuir.</p>
-    <div class="botones" style="justify-content:center"><button class="btn btn-p" type="button" data-compartir="nativo"><svg style="width:18px;height:18px;margin-right:8px;vertical-align:-3px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compártelo con alguien</button></div>
-    <div class="compartir" style="justify-content:center;margin-top:18px"><button type="button" data-compartir="whatsapp">WhatsApp</button><button type="button" data-compartir="linkedin">LinkedIn</button><button type="button" data-compartir="copiar">Copiar enlace</button></div>
-    <p class="aviso" role="status"></p>
+    <div class="botones" style="justify-content:center"><button class="btn btn-p" type="button" id="invita-nativo"><svg style="width:18px;height:18px;margin-right:8px;vertical-align:-3px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compártelo con alguien</button></div>
+    <div class="compartir" style="justify-content:center;margin-top:18px"><a class="invita-canal" href="https://wa.me/?text=He%20pensado%20en%20ti%20al%20conocer%20esta%20iniciativa%20que%20conecta%20al%20talento%20tecnol%C3%B3gico%20guatemalteco%20en%20Espa%C3%B1a.%0A%0Ahttps%3A%2F%2F502tech34.prat-cas.com%2F" target="_blank" rel="noopener">WhatsApp</a><button type="button" id="invita-linkedin" aria-controls="invita-publicacion" aria-expanded="false">LinkedIn</button><button type="button" id="invita-copiar">Copiar mensaje</button></div>
+    <div id="invita-publicacion" class="invita-publicacion" hidden>
+      <h3 id="invita-publicacion-titulo">Comparte con tu red.</h3>
+      <p>LinkedIn prepara el enlace. Copia este mensaje, pégalo en la publicación y revísalo antes de publicar.</p>
+      <label class="solo-lector" for="invita-texto">Texto sugerido para LinkedIn</label>
+      <textarea id="invita-texto" rows="8">🇬🇹 ¿Sabías que hay chapines liderando equipos tecnológicos, desarrollando inteligencia artificial, trabajando en ciberseguridad, investigando y creando empresas en España?
+
+Estamos impulsando Guatemala Tech Leaders España, una iniciativa independiente que busca identificar y conectar a estos profesionales.
+
+Y aquí todos podéis ayudarnos.
+
+¿Conoces a algún guatemalteco que haya desarrollado su trayectoria profesional en tecnología, innovación o dirección tecnológica en España? Quizá un familiar, un amigo, un antiguo compañero de estudios…
+
+¡Hazle llegar esta iniciativa!
+
+Queremos descubrir y conectar ese talento chapín que muchas veces pasa desapercibido, pero que está contribuyendo al futuro tecnológico de España.
+
+Porque también hay mucho 502 que merece ser conocido.</textarea>
+      <div class="botones"><button class="btn btn-p" type="button" id="invita-copiar-publicacion">Copiar texto</button><a class="btn btn-s" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2F502tech34.prat-cas.com%2F" target="_blank" rel="noopener">Abrir LinkedIn ↗</a></div>
+      <p class="invita-estado" id="invita-estado-publicacion" role="status"></p>
+    </div>
+    <p class="aviso" role="status" id="invita-estado"></p>
     <p style="margin-top:22px"><a class="enlace flecha" href="./la-iniciativa.html">Conoce la iniciativa</a></p>
   </div>
 </section>
@@ -106,5 +138,34 @@
 </footer>
 <script src="./assets/eventos.js" defer></script>
 <script src="./assets/site.js" defer></script>
+<script>
+(function(){
+const url="https://502tech34.prat-cas.com/",mensaje="He pensado en ti al conocer esta iniciativa que conecta al talento tecnológico guatemalteco en España.",whatsapp="https://wa.me/?text=He%20pensado%20en%20ti%20al%20conocer%20esta%20iniciativa%20que%20conecta%20al%20talento%20tecnol%C3%B3gico%20guatemalteco%20en%20Espa%C3%B1a.%0A%0Ahttps%3A%2F%2F502tech34.prat-cas.com%2F";
+const estado=document.getElementById('invita-estado'),panel=document.getElementById('invita-publicacion'),linkedin=document.getElementById('invita-linkedin'),texto=document.getElementById('invita-texto'),estadoPublicacion=document.getElementById('invita-estado-publicacion');
+async function copiar(valor,avisos,campo){
+  try{await navigator.clipboard.writeText(valor);avisos.textContent='Texto copiado.';return true;}
+  catch(e){
+    if(campo){campo.focus();campo.select();avisos.textContent='Selecciona y copia el texto manualmente.';}
+    else{window.prompt('Copia este mensaje:',valor);avisos.textContent='Puedes copiar el mensaje desde la ventana.';}
+    return false;
+  }
+}
+document.getElementById('invita-nativo').addEventListener('click',async()=>{
+  if(typeof navigator.share==='function'){
+    try{await navigator.share({title:'Guatemala Tech Leaders España',text:mensaje,url});return;}
+    catch(e){if(e.name==='AbortError')return;estado.textContent='Puedes compartir por WhatsApp o copiar el mensaje.';return;}
+  }
+  window.open(whatsapp,'_blank','noopener');
+});
+document.getElementById('invita-copiar').addEventListener('click',()=>copiar(mensaje+'\n\n'+url,estado));
+linkedin.addEventListener('click',()=>{
+  panel.hidden=!panel.hidden;linkedin.setAttribute('aria-expanded',String(!panel.hidden));
+  if(!panel.hidden)texto.focus();
+});
+document.getElementById('invita-copiar-publicacion').addEventListener('click',async()=>{
+  if(await copiar(texto.value,estadoPublicacion,texto))estadoPublicacion.textContent='Texto copiado. Abre LinkedIn y pégalo en tu publicación.';
+});
+})();
+</script>
 </body>
 </html>
