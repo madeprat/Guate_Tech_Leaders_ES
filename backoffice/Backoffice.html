@@ -80,7 +80,67 @@ function exportarCSV(){
  const safe=x=>{let s=String(x||'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  const blob=new Blob(['\ufeff'+rows.map(row=>row.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='502tech34-confirmadas-'+(eventFilter||'todos')+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function instituciones(v){const edit=p=>editor(v,p.id?'Editar institución':'Nueva institución',[['nombre','Institución',null,true],['contacto','Contacto'],['email','Correo'],['estado','Estado',['Identificada','En conversación','Colabora','No activa'],true],['notas','Notas','textarea',false,true]],p,values=>rpc('adminGuardarInstitucion',[{...values,id:p.id||''}],()=>load('Institución guardada.')));v.append(button('Nueva institución',()=>edit({estado:'Identificada'})));searchTable(v,q=>table(['Institución','Contacto','Estado','Notas','Acción'],data.instituciones.filter(p=>matches(p,q)).map(p=>[p.nombre,p.contacto+' '+p.email,p.estado,p.notas,button('Editar',()=>edit(p),true)])));}
+
+function instituciones(v){
+ v.replaceChildren(node('h2','Instituciones'),node('p','Propuestas, contactos y acuerdos de colaboración.','muted'));
+ const edit=p=>editor(v,p.id?'Editar institución':'Nueva institución',[['nombre','Institución',null,true],['contacto','Contacto'],['email','Correo'],['estado','Estado',['Identificada','En conversación','Colabora','No activa'],true],['notas','Notas','textarea',false,true]],p,values=>rpc('adminGuardarInstitucion',[{...values,id:p.id||''}],()=>load('Institución guardada.')));
+ v.append(button('Nueva institución',()=>edit({estado:'Identificada'})));
+ if(!data.instReady)v.append(node('p','Ejecuta prepararInstituciones desde Apps Script para habilitar las nuevas fichas.','notice'));
+ else{
+  const pendientes=data.propuestas.filter(p=>!p.orgId);
+  v.append(node('h2','Nuevas propuestas · '+pendientes.length));
+  pendientes.forEach(p=>{
+   const c=node('div',undefined,'reviewstep');c.append(node('h3',p.organizacion),node('p',[p.contacto,p.cargo,p.email].filter(Boolean).join(' · ')),node('p',p.formas+' · '+p.fecha,'muted'),node('p',p.mensaje||'Sin mensaje adicional'),node('small','Referencia: '+p.ref+' · Acuse: '+p.acuse));
+   const a=node('div',undefined,'actions');a.append(button('Crear institución',()=>act('adminVincularPropuesta',[p.ref,''],'¿Crear una institución a partir de esta propuesta?')));
+   if(data.instituciones.length)a.append(button('Vincular a una institución',()=>vincularInstitucion(v,p),true));c.append(a);v.append(c);
+  });
+ }
+ v.append(node('h2','Directorio'));
+ searchTable(v,q=>table(['Institución','Contacto','Estado','Colaboraciones','Acción'],data.instituciones.filter(p=>matches(p,q)).map(p=>{
+  const a=node('div',undefined,'actions');a.append(button('Gestionar',()=>expedienteInstitucion(v,p),true),button('Editar',()=>edit(p),true));return [p.nombre,p.contacto+' '+p.email,p.estado,(data.fichas||[]).filter(f=>f.orgId===p.id).length,a];
+ })));
+}
+function vincularInstitucion(v,p){
+ v.replaceChildren(node('h2','Vincular propuesta · '+p.organizacion));
+ const sel=node('select');data.instituciones.forEach(o=>{const opt=node('option',o.nombre);opt.value=o.id;sel.append(opt);});
+ v.append(sel,button('Vincular',()=>act('adminVincularPropuesta',[p.ref,sel.value],'¿Vincular la propuesta a la institución seleccionada?')),button('Volver',render,true));
+}
+function expedienteInstitucion(v,p){
+ v.replaceChildren(button('← Instituciones',render,true),node('h2',p.nombre),node('p',[p.contacto,p.email,p.estado].filter(Boolean).join(' · '),'muted'));
+ if(!data.instReady){v.append(node('p','Ejecuta prepararInstituciones para habilitar fichas.','notice'));return;}
+ const req=data.propuestas.filter(r=>r.orgId===p.id);
+ v.append(node('h2','Propuestas recibidas'));
+ req.forEach(r=>{const c=node('div',undefined,'subtask');c.append(node('b',r.contacto+' · '+r.cargo),node('p',r.email+' · '+r.formas),node('p',r.mensaje),node('small',r.fecha+' · '+r.ref),button('Preparar ficha desde propuesta',()=>editarColaboracion(v,p,{contacto:r.contacto,cargo:r.cargo,email:r.email,formas:r.formas}),true));v.append(c);});
+ v.append(node('h2','Fichas de colaboración'),button('Nueva ficha',()=>editarColaboracion(v,p,{contacto:p.contacto,email:p.email})));
+ const fichas=data.fichas.filter(f=>f.orgId===p.id);
+ if(!fichas.length)v.append(node('p','Todavía no hay fichas.','muted'));
+ fichas.forEach(f=>{const c=node('div',undefined,'taskcard'),d=node('div');d.append(node('b',f.formas+' · '+f.estado),node('p',f.encuentros.split(',').map(x=>data.eventos[x.trim()]||x.trim()).join(' · ')),node('small',f.proxima?f.proxima+' · '+f.fechaProxima:'Sin próxima acción'));c.append(d,button('Abrir ficha',()=>editarColaboracion(v,p,f),true));v.append(c);});
+}
+function editarColaboracion(v,org,p){
+ v.replaceChildren(button('← Volver a institución',()=>expedienteInstitucion(v,org),true),node('h2','Ficha de colaboración'),node('p',org.nombre,'muted'));
+ const f=node('form'),fields={};
+ function field(k,label,type,opts,req,wide){
+  const l=node('label',label+(req?' *':''));if(wide)l.className='wide';
+  const n=opts?select(['',...opts],p[k]||''):node(type==='textarea'?'textarea':'input');
+  if(!opts&&type!=='textarea')n.type=type||'text';if(!opts)n.value=p[k]||'';n.required=!!req;fields[k]=n;l.append(n);f.append(l);return n;
+ }
+ function checks(k,label,choices){
+  const fs=node('fieldset');fs.className='wide';fs.append(node('legend',label+' *'));const prev=String(p[k]||'').split(',').map(x=>x.trim());
+  choices.forEach(([val,name])=>{const l=node('label',undefined,'check'),n=node('input');n.type='checkbox';n.name=k;n.value=val;n.checked=prev.includes(val);l.append(n,node('span',name));fs.append(l);});f.append(fs);
+ }
+ field('contacto','Persona de contacto','text',null,true);field('cargo','Cargo');field('email','Correo','email',null,true);
+ checks('formas','Forma de colaborar',['Conectar','Colaborar','Acoger un encuentro'].map(x=>[x,x]));
+ checks('encuentros','Alcance',[['General','Colaboración general'],...Object.entries(data.eventos)]);
+ field('sede','Sede (si acoge un encuentro)','text',null,false,true);field('logo','Publicación del nombre y logo','text',['Pendiente','Autorizado','No autorizado','Retirado'],true).value=p.logo||'Pendiente';
+ field('evidenciaLogo','Autorización escrita (referencia o enlace)','textarea',null,false,true);
+ field('aportaInstitucion','Qué aporta la institución','textarea',null,false,true);field('aportaIniciativa','Qué aporta la iniciativa','textarea',null,false,true);
+ field('conformidadInstitucion','Conformidad por la institución');field('fechaInstitucion','Fecha','date');field('conformidadIniciativa','Conformidad por la iniciativa');field('fechaIniciativa','Fecha','date');
+ field('evidenciaAcuerdo','Evidencia del acuerdo (correo o documento)','textarea',null,false,true);
+ field('estado','Estado','text',['Borrador','En revisión','Acordada','En ejecución','Finalizada','Cancelada'],true).value=p.estado||'Borrador';
+ field('proxima','Próxima acción');field('fechaProxima','Fecha prevista','date');
+ const a=node('div',undefined,'actions wide'),b=node('button','Guardar ficha');b.type='submit';a.append(b,button('Cancelar',()=>expedienteInstitucion(v,org),true));f.append(a);
+ f.onsubmit=e=>{e.preventDefault();const x={id:p.id||'',orgId:org.id};Object.keys(fields).forEach(k=>x[k]=fields[k].value);['formas','encuentros'].forEach(k=>x[k]=Array.from(f.querySelectorAll('input[name="'+k+'"]:checked'),n=>n.value).join(', '));if(!x.formas||!x.encuentros){msg('Selecciona forma de colaboración y alcance.','error');return;}rpc('adminGuardarFichaColaboracion',[x],()=>load('Ficha guardada.'));};v.append(f);
+}
 function colaboradores(v){const edit=p=>{const initial={...p,profesional:data.prof.find(x=>x.id===p.pid)?.id||''};const ids=data.prof.map(x=>x.id);const f=node('div');f.append(node('p','Selecciona un profesional registrado.'));editor(v,'Colaboración',[['profesional','Profesional (ID)',ids,true],['tipo','Tipo de colaboración',null,true],['estado','Estado',['Propuesto','En conversación','Activo','No activo'],true],['notas','Notas','textarea',false,true]],initial,values=>rpc('adminGuardarColaborador',[{...values,pid:values.profesional}],()=>load('Colaboración guardada.')),f);const sel=v.querySelector('select');if(sel)Array.from(sel.options).forEach(o=>{const person=data.prof.find(x=>x.id===o.value);if(person)o.textContent=person.nombre;});if(p.pid&&sel)sel.disabled=true;if(p.pid){const type=v.querySelectorAll('input')[0];if(type)type.readOnly=true;}};
  v.append(button('Nueva colaboración',()=>edit({estado:'Propuesto'})));searchTable(v,q=>table(['Profesional','Tipo','Estado','Notas','Acción'],data.colaboradores.filter(c=>matches({...c,nombre:data.prof.find(p=>p.id===c.pid)?.nombre},q)).map(c=>[data.prof.find(p=>p.id===c.pid)?.nombre||c.pid,c.tipo,c.estado,c.notas,button('Editar',()=>edit(c),true)])));
 }
@@ -123,6 +183,7 @@ function inicio(v){
  const box=node('div',undefined,'tasklist');box.append(node('h2','Pendientes de gestión · '+queue.length));
  if(!queue.length)box.append(node('p','No hay profesionales con acciones pendientes.','muted'));
  queue.forEach(p=>{const c=node('article',undefined,'taskcard'),d=node('div');d.append(node('b',p.nombre),node('p',[p.cargo,p.org].filter(Boolean).join(' · ')||p.email,'muted'));const tags=node('div',undefined,'tasktags');pendientes(p).forEach(t=>tags.append(node('span',t,'tasktag')));d.append(tags);c.append(d,button('Gestionar',()=>abrirRevision(p.id)));box.append(c);});v.append(box);
+ if(data.instReady){const inst=node('div',undefined,'tasklist'),newProposals=data.propuestas.filter(p=>!p.orgId),active=data.fichas.filter(f=>!['Finalizada','Cancelada'].includes(f.estado)&&f.proxima);inst.append(node('h2','Instituciones · '+newProposals.length+' propuestas nuevas'));newProposals.forEach(p=>{const c=node('div',undefined,'taskcard');c.append(node('b',p.organizacion),button('Gestionar propuesta',()=>{tab='Instituciones';render();}));inst.append(c);});active.forEach(f=>{const org=data.instituciones.find(p=>p.id===f.orgId);if(!org)return;const c=node('div',undefined,'taskcard');c.append(node('div',org.nombre+' · '+f.proxima+' '+f.fechaProxima),button('Abrir ficha',()=>{tab='Instituciones';editarColaboracion(v,org,f);},true));inst.append(c);});v.append(inst);}
  const tests=data.prof.filter(esPrueba);if(tests.length){const d=node('div',undefined,'notice');d.append(node('b','Limpieza técnica pendiente'),node('p','Hay '+tests.length+' ficha(s) técnica(s) de prueba. No se incluyen en esta bandeja.'));tests.forEach(p=>d.append(button('Revisar eliminación de prueba',()=>limpiarPrueba(p),true)));v.append(d);}
 }
 function revision(v,pid){
