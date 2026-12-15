@@ -29,17 +29,20 @@ Object.assign(EVENTOS["2027-03"], {
   orden: "primer", fecha: "2027-03-18", dia: "18", mes: "marzo", anio: "2027", sede: "", anfitrion: "",
   lema: "Que se note el 502.",
   entrada: "El primer encuentro del año. Que se vea cuánto talento guatemalteco hay en la tecnología de España.",
+  enfoque: "Poner rostro al talento que ya forma parte del ecosistema tecnológico español. Conocer las trayectorias de otros profesionales, descubrir intereses comunes y empezar a construir relaciones de confianza.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-06"], {
   orden: "segundo", fecha: "2027-06-17", dia: "17", mes: "junio", anio: "2027", sede: "", anfitrion: "",
   lema: "Hagamos que suceda.",
   entrada: "De conocernos a hacer cosas juntos: apoyarnos, abrir puertas y compartir lo que sabemos.",
+  enfoque: "Explorar cómo convertir las conexiones profesionales en colaboración: compartir aprendizajes, contrastar retos tecnológicos y descubrir posibilidades de apoyarnos entre pares.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-12"], {
   orden: "tercer", fecha: "2027-12-16", dia: "16", mes: "diciembre", anio: "2027", sede: "", anfitrion: "",
   lema: "Esto apenas empieza.",
   entrada: "Cerramos el año con lo que hemos construido y la mirada puesta en lo que viene.",
+  enfoque: "Compartir lo aprendido durante el año, reconocer los vínculos construidos y conversar sobre las posibilidades que queremos explorar en el siguiente ciclo.",
   lecturas: []
 });

@@ -554,3 +554,38 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .busca li{display:flex;align-items:center;gap:16px;font-size:19px;color:var(--tinta);font-weight:550}
 .busca svg{width:26px;height:26px;color:var(--azul);flex:none}
 .sello-final{background:var(--fondo);text-align:center;padding:44px 0;font-size:clamp(20px,2.4vw,26px);font-weight:700;color:var(--tinta);letter-spacing:-.015em;margin:0}
+
+/* Fichas de encuentro 2027: plantilla común. */
+.encuentro-detalle [hidden]{display:none!important}
+.encuentro-detalle .sec{padding:64px 0}
+.encuentro-detalle .ficha-heroe{overflow:visible}
+.encuentro-detalle .ficha-heroe::after{display:none}
+.encuentro-detalle .ficha-heroe-int{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);gap:44px;align-items:center;padding-top:56px;padding-bottom:64px}
+.encuentro-detalle .ficha-heroe-int:has(.ficha-reloj[hidden]){grid-template-columns:1fr}
+.encuentro-detalle .ficha-volver{display:block;color:#9cc3f0!important;text-decoration:none;font-size:14px;margin-bottom:28px}
+.encuentro-detalle .ficha-volver:hover{text-decoration:underline}
+.encuentro-detalle .ficha-texto .titular{font-size:clamp(42px,6.1vw,78px);line-height:1.04;margin:12px 0 20px}
+.encuentro-detalle .ficha-texto .entrada{font-size:clamp(17px,2vw,22px);max-width:39ch}
+.encuentro-detalle .ficha-texto .cuando{font-size:16px;margin:22px 0 0}
+.encuentro-detalle .ficha-acciones{margin-top:24px}
+.encuentro-detalle .ficha-acciones .cal-menu{left:0;right:auto}
+.encuentro-detalle .ficha-reloj{background:#ffffff0b;border:1px solid #9cc3f044;border-radius:20px;padding:clamp(18px,3vw,34px);text-align:center;min-width:0}
+.encuentro-detalle .ficha-reloj-eti{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#9cc3f0;margin:0 0 18px}
+.encuentro-detalle .ficha-cuenta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.encuentro-detalle .ficha-cuenta div{background:#fff;color:#0a2240;border-radius:10px;padding:12px 3px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.encuentro-detalle .ficha-cuenta strong{font-size:clamp(23px,3vw,38px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.encuentro-detalle .ficha-cuenta span{color:#5d6d82;font-size:12px;margin-top:3px}
+.encuentro-detalle .ficha-proposito .entrada,.encuentro-detalle .ficha-comparte .entrada{color:var(--tinta);font-size:20px;margin-top:0}
+.encuentro-detalle .ficha-proposito p:not(.entrada){color:var(--suave);margin:16px 0 0}
+.encuentro-detalle .ficha-datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.encuentro-detalle .ficha-datos>div{background:white;border:1px solid var(--linea);border-radius:14px;padding:24px}
+.encuentro-detalle .ficha-datos svg{width:26px;height:26px;color:var(--azul);margin-bottom:12px}
+.encuentro-detalle .ficha-datos h3{font-size:20px;margin:0 0 8px}
+.encuentro-detalle .ficha-datos p{font-size:16px;color:var(--suave);margin:0}
+.encuentro-detalle .ficha-nota{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:24px}
+.encuentro-detalle .ficha-nota p{font-size:15px;color:var(--suave);margin:0;max-width:62ch}
+.encuentro-detalle .ficha-nota .btn{flex:none}
+.encuentro-detalle .ficha-otros .otro{transition:border-color .2s,background .2s}
+.encuentro-detalle .ficha-otros .otro:hover{background:#ffffff0d}
+@media(max-width:900px){.encuentro-detalle .ficha-heroe-int{grid-template-columns:1fr;gap:26px;padding-top:36px;padding-bottom:44px}.encuentro-detalle .ficha-reloj{max-width:460px;width:100%}.encuentro-detalle .ficha-datos{grid-template-columns:1fr}.encuentro-detalle .ficha-nota{align-items:flex-start;flex-direction:column}.encuentro-detalle .sec{padding:48px 0}}
+@media(max-width:480px){.encuentro-detalle .ficha-acciones .btn{font-size:14px;padding:11px 14px}.encuentro-detalle .ficha-cuenta{gap:5px}.encuentro-detalle .ficha-reloj{padding:16px}.encuentro-detalle .ficha-datos>div{padding:20px}.encuentro-detalle .ficha-nota .btn{width:100%}}
