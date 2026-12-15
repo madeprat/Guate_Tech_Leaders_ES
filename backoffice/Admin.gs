@@ -308,3 +308,12 @@ function adminVincularColaborador(ref,pid){
   sh.getRange(i+2,17).setValue(pid);append_(ss.getSheetByName('Auditoria'),[new Date(),ref,'Vinculación manual con profesional '+pid]);return true;
  });
 }
+
+function adminAcreditarPrincipiosInstitucion(ref,evidencia){
+ return adminBloqueo_(ss=>{
+  const sh=ss.getSheetByName('SolicitudesInstitucionales'),rr=rows_(sh),i=rr.findIndex(r=>r[0]===ref);if(i<0)throw Error('Propuesta no encontrada');
+  const ev=adminTexto_(evidencia,500,true);if(ev.length<12)throw Error('Identifica el correo o documento que acredita la aceptación.');
+  if(rr[i][14]===GTL_PRINCIPIOS)throw Error('Ya consta aceptación.');
+  append_(ss.getSheetByName('Auditoria'),[new Date(),ref,'Principios institucionales acreditados · '+ev]);sh.getRange(i+2,15).setValue(GTL_PRINCIPIOS);return true;
+ });
+}
