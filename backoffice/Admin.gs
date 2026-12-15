@@ -20,7 +20,10 @@ function adminDatos(){
   const ins=registrations.map(r=>({id:String(r[0]),pid:String(r[1]),evento:String(r[2]),modalidad:String(r[3]),aporte:String(r[4]),estado:String(r[5]),fecha:adminFecha_(r[6]),ref:String(r[7]),asistencia:String(r[8])}));
   const instituciones=rows_(ss.getSheetByName('Instituciones')).filter(r=>r[0]).map(r=>({id:String(r[0]),nombre:String(r[1]),contacto:String(r[2]),email:String(r[3]),estado:String(r[4]),notas:String(r[5])}));
   const colaboradores=rows_(ss.getSheetByName('Colaboradores')).filter(r=>r[0]).map(r=>({pid:String(r[0]),tipo:String(r[1]),estado:String(r[2]),notas:String(r[3])}));
-  return {prof,ins,solicit,instituciones,colaboradores,comm:comm.slice().reverse().map(r=>({fecha:adminFecha_(r[0]),ref:String(r[1]),tipo:String(r[2]),estado:String(r[3])})),eventos:GTL.events,areas:GTL.areas,modes:GTL.modes,origins:GTL.origins,links:GTL.links.filter(v=>!v.includes('transición laboral')),config:{admin:PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL')||'',ack:PropertiesService.getScriptProperties().getProperty('SEND_ACK')==='true',cuota:MailApp.getRemainingDailyQuota()},url:ss.getUrl()};
+  const instReady=!!ss.getSheetByName('SolicitudesInstitucionales')&&!!ss.getSheetByName('FichasColaboracion');
+  const propuestas=instReady?rows_(ss.getSheetByName('SolicitudesInstitucionales')).map(r=>({ref:String(r[0]),fecha:adminFecha_(r[1]),organizacion:String(r[2]),contacto:String(r[3]),cargo:String(r[4]),email:String(r[5]),formas:String(r[6]),mensaje:String(r[7]),consent:String(r[8]),estado:String(r[10]),orgId:String(r[11]),acuse:String(r[12])})):[];
+  const fichas=instReady?rows_(ss.getSheetByName('FichasColaboracion')).map(r=>{const keys=['id','orgId','contacto','cargo','email','formas','encuentros','sede','logo','evidenciaLogo','aportaInstitucion','aportaIniciativa','conformidadInstitucion','fechaInstitucion','conformidadIniciativa','fechaIniciativa','evidenciaAcuerdo','estado','proxima','fechaProxima','actualizacion'];return Object.fromEntries(keys.map((k,i)=>[k,[13,15,19].includes(i)&&r[i] instanceof Date?Utilities.formatDate(r[i],'Europe/Madrid','yyyy-MM-dd'):i===20?adminFecha_(r[i]):String(r[i]||'')]));}):[];
+  return {prof,ins,solicit,instituciones,colaboradores,instReady,propuestas,fichas,comm:comm.slice().reverse().map(r=>({fecha:adminFecha_(r[0]),ref:String(r[1]),tipo:String(r[2]),estado:String(r[3])})),eventos:GTL.events,areas:GTL.areas,modes:GTL.modes,origins:GTL.origins,links:GTL.links.filter(v=>!v.includes('transición laboral')),config:{admin:PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL')||'',ack:PropertiesService.getScriptProperties().getProperty('SEND_ACK')==='true',cuota:MailApp.getRemainingDailyQuota()},url:ss.getUrl()};
 }
 function adminImportar(p){
   return adminBloqueo_(ss=>{
@@ -239,5 +242,41 @@ function adminEnviarAcuse(ref){
   if(email.toLowerCase()!==String(p[3]).toLowerCase())throw Error('Revisa el correo de la solicitud.');
   const message=correoParticipante_('acuse',email,String(p[2]),String(ref),events,String(d.modalidad||''));
   adminEnviarComunicacion_(ss,ref,'Acuse de recibo',message);sh.getRange(i+2,6).setValue('Enviado');return true;
+ });
+}
+
+function adminVincularPropuesta(ref,orgId){
+ return adminBloqueo_(ss=>{
+  const sh=ss.getSheetByName('SolicitudesInstitucionales'),rr=rows_(sh),i=rr.findIndex(r=>r[0]===ref);
+  if(i<0)throw Error('Propuesta no encontrada');
+  const r=rr[i];if(r[11])return {id:String(r[11])};
+  if(r[8]!==GTL_INST_CONSENT)throw Error('No consta consentimiento institucional.');
+  const org=ss.getSheetByName('Instituciones'),all=rows_(org);
+  if(orgId){if(!all.some(x=>x[0]===orgId))throw Error('Institución no encontrada');}
+  else{
+   const key=String(r[2]).trim().toLowerCase(),same=all.filter(x=>String(x[1]).trim().toLowerCase()===key);
+   if(same.length)throw Error('Ya existe una institución con ese nombre. Vincúlala expresamente.');
+   orgId='ORG-'+Utilities.getUuid();append_(org,[orgId,r[2],r[3],r[5],'En conversación','']);
+  }
+  sh.getRange(i+2,11,1,2).setValues([['Vinculada',orgId]]);append_(ss.getSheetByName('Auditoria'),[new Date(),ref,'Propuesta vinculada a '+orgId]);return {id:orgId};
+ });
+}
+function adminGuardarFichaColaboracion(p){
+ return adminBloqueo_(ss=>{
+  p=p||{};const f=(k,max,req)=>adminTexto_(p[k],max,req),id=f('id',60,false),orgId=f('orgId',60,true);
+  if(!rows_(ss.getSheetByName('Instituciones')).some(r=>r[0]===orgId))throw Error('Selecciona una institución existente.');
+  const contacto=f('contacto',120,true),cargo=f('cargo',120,false),email=f('email',160,true),formas=f('formas',100,true).split(',').map(x=>x.trim()).filter(Boolean),enc=f('encuentros',160,true).split(',').map(x=>x.trim()).filter(Boolean);
+  if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)||formas.some(x=>!GTL_FORMAS.includes(x))||enc.some(x=>x!=='General'&&!Object.prototype.hasOwnProperty.call(GTL.events,x))||(enc.includes('General')&&enc.length>1))throw Error('Revisa correo, formas y encuentros.');
+  const sede=f('sede',300,false),logo=f('logo',40,true),evLogo=f('evidenciaLogo',500,false),aportaI=f('aportaInstitucion',1500,false),aportaG=f('aportaIniciativa',1500,false),ci=f('conformidadInstitucion',160,false),fi=f('fechaInstitucion',10,false),cg=f('conformidadIniciativa',160,false),fg=f('fechaIniciativa',10,false),ev=f('evidenciaAcuerdo',500,false),estado=f('estado',30,true),proxima=f('proxima',400,false),fp=f('fechaProxima',10,false);
+  const fechaValida=x=>!x||(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x);
+  if(![fi,fg,fp].every(fechaValida)||!['Pendiente','Autorizado','No autorizado','Retirado'].includes(logo)||!['Borrador','En revisión','Acordada','En ejecución','Finalizada','Cancelada'].includes(estado))throw Error('Revisa estados y fechas (AAAA-MM-DD).');
+  if(logo==='Autorizado'&&!evLogo)throw Error('La publicación del nombre y logo exige evidencia de autorización escrita.');
+  if(['Acordada','En ejecución','Finalizada'].includes(estado)&&(!aportaI||!aportaG||!ci||!fi||!cg||!fg||!ev||(formas.includes('Acoger un encuentro')&&(!sede||enc.includes('General')))))throw Error('Para acordar la ficha, completa aportaciones, conformidades, evidencia y, si acoge, encuentro y sede.');
+  const sh=ss.getSheetByName('FichasColaboracion'),all=rows_(sh),i=all.findIndex(r=>r[0]===id),key=id||'COL-'+Utilities.getUuid();
+  if(id&&(i<0||all[i][1]!==orgId))throw Error('Ficha no encontrada o institución modificada.');
+  const row=[key,orgId,contacto,cargo,email,[...new Set(formas)].join(', '),[...new Set(enc)].join(', '),sede,logo,evLogo,aportaI,aportaG,ci,fi,cg,fg,ev,estado,proxima,fp,new Date()];
+  const n=i<0?sh.getLastRow()+1:i+2;
+  [7,14,16,20].forEach(c=>sh.getRange(n,c).setNumberFormat('@'));
+  sh.getRange(n,1,1,row.length).setValues([row.map(cell_)]);append_(ss.getSheetByName('Auditoria'),[new Date(),key,'Ficha de colaboración · '+estado]);return {id:key};
  });
 }
