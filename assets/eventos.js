@@ -21,24 +21,27 @@ const EVENTOS = {
 
 /* Datos de cada encuentro: kit de difusión, nota de prensa y página del encuentro (encuentro-AAAA-MM.html).
    - sede / anfitrion: rellenar cuando se confirmen.
-   - lema / entrada: el lema de la jornada y una frase que lo acompaña.
+   - lema / etapa / entrada: cada encuentro es una etapa en la construcción de la comunidad.
    - lecturas: enlaces recomendados para llegar con contexto. Formato:
        { titulo: "Título", fuente: "Quién lo publica", url: "https://..." }   */
 Object.assign(EVENTOS["2027-03"], {
   orden: "primer", fecha: "2027-03-18", dia: "18", mes: "marzo", anio: "2027", sede: "", anfitrion: "",
-  lema: "Todo empieza en cero.",
-  entrada: "El primer encuentro. Los mayas ya usaban el cero siglos antes que Europa. Nosotros empezamos aquí.",
+  lema: "502 Conecta.",
+  etapa: "1",
+  entrada: "Nos encontramos, nos reconocemos y ponemos nombre a lo que nos une.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-06"], {
   orden: "segundo", fecha: "2027-06-17", dia: "17", mes: "junio", anio: "2027", sede: "", anfitrion: "",
-  lema: "Raíces que conectan.",
-  entrada: "Venimos de lugares y trayectorias distintas. Nos une el mismo origen.",
+  lema: "502 Transforma.",
+  etapa: "2",
+  entrada: "De conocernos a hacer cosas juntos: apoyarnos, abrir puertas y compartir lo que sabemos.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-12"], {
   orden: "tercer", fecha: "2027-12-16", dia: "16", mes: "diciembre", anio: "2027", sede: "", anfitrion: "",
-  lema: "Se cierra el primer ciclo.",
-  entrada: "Como en los calendarios mayas, un ciclo se completa y otro empieza.",
+  lema: "502 Trasciende.",
+  etapa: "3",
+  entrada: "Lo construido deja huella, en nuestras organizaciones y en quienes vienen detrás.",
   lecturas: []
 });

@@ -16,8 +16,8 @@ def campo(bloque, k):
 
 for m in re.finditer(r'Object\.assign\(EVENTOS\["(\d{4}-\d{2})"\],\s*\{(.*?)\}\);', ev, re.S):
     id_, b = m.group(1), m.group(2)
-    d = {k: campo(b, k) for k in ['orden', 'dia', 'mes', 'anio', 'lema', 'entrada']}
-    ante = f"{d['orden'].capitalize()} encuentro · {d['dia']} de {d['mes']} de {d['anio']}"
+    d = {k: campo(b, k) for k in ['orden', 'dia', 'mes', 'anio', 'lema', 'etapa', 'entrada']}
+    ante = f"Etapa {d['etapa']} de 3 · {d['dia']} de {d['mes']} de {d['anio']}"
     titulo = f"{d['lema'].rstrip('.')} · {ante} · Guatemala Tech Leaders España"
     desc = f"{d['entrada']} {d['dia']} de {d['mes']} de {d['anio']}, 19:00, en Madrid y online."
     url = f"https://502tech34.prat-cas.com/encuentro-{id_}.html"
