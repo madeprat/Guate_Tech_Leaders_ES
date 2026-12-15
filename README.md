@@ -2,7 +2,7 @@
 
 Web de la iniciativa, publicada con GitHub Pages en https://502tech34.prat-cas.com/
 
-Sitio estático: HTML, CSS y JavaScript sin dependencias, sin cookies y sin analítica. Se edita directamente en los archivos `.html`.
+Sitio estático: HTML, CSS y JavaScript sin dependencias, sin cookies y sin analítica. Se edita directamente en los archivos `.html` y en los datos de `assets/`.
 
 ## Configuración
 
@@ -10,7 +10,23 @@ Las primeras líneas de `assets/site.js` contienen el correo de contacto, el Lin
 
 ## Estructura
 
-- `*.html`: páginas del sitio. `participar.html`, `prerreserva.html` y `la-mesa.html` solo redirigen a las páginas actuales.
-- `assets/cal/`: archivos de calendario (.ics) de cada encuentro. Las fechas también están en `index.html`, `apuntate.html` y `assets/eventos.js`.
-- `assets/`: estilos, script, tipografía e imágenes.
+- `index.html`: portada y encuentros 2027.
+- `apuntate.html`: inscripción a los encuentros.
+- `la-iniciativa.html`, `posicion.html`: qué es y por qué hace falta.
+- `instituciones.html`: cómo sumarse como institución (formas, qué recibe, reglas, pasos y formulario).
+- `kit.html`: kit de difusión. Genera en el navegador los textos (LinkedIn, WhatsApp, correo, crónica, notas de prensa) y las imágenes (1200 × 627, 1080 × 1080, 1080 × 1920) de cada encuentro, antes y después. Admite `?e=2027-03` para elegir encuentro y `?m=despues` para abrir la parte posterior.
+- `legal.html`: aviso legal y privacidad (incluye fotografías e instituciones).
+- `participar.html`, `prerreserva.html` y `la-mesa.html`: solo redirigen a las páginas actuales.
+- `assets/eventos.js`: enlaces de calendario y datos de cada encuentro (orden, fecha, sede, anfitrión).
+- `assets/aliados.js`: instituciones que acompañan. Logos en `assets/img/aliados/`.
+- `assets/kit.js`: generador del kit de difusión.
+- `assets/cal/`: archivos de calendario (.ics) de cada encuentro.
 - `CNAME`: dominio propio.
+
+## Tareas habituales
+
+**Confirmar la sede o el anfitrión de un encuentro.** En `assets/eventos.js`, rellenar `sede` (por ejemplo, `"la sede de la institución en Madrid"`) y `anfitrion` (nombre de la institución) en la línea del encuentro. El kit y las notas de prensa se actualizan solos. Revisar también el texto «sede por confirmar» de los enlaces de calendario y los `.ics`.
+
+**Añadir una institución que acompaña.** Con su visto bueno por escrito: subir el logo a `assets/img/aliados/` y añadir una línea en `assets/aliados.js`. Aparece sola en la portada y en `instituciones.html`. Para retirarla, borrar la línea.
+
+**Cambiar las fechas de un encuentro.** Están en `index.html`, `apuntate.html`, `instituciones.html`, `assets/eventos.js` y `assets/cal/`.

@@ -18,3 +18,9 @@ const EVENTOS = {
   "t": "16 de diciembre"
  }
 };
+
+/* Datos de cada encuentro para el kit de difusión y la nota de prensa.
+   Cuando se confirme la sede, rellena "sede" (lugar) y "anfitrion" (institución que la cede). */
+Object.assign(EVENTOS["2027-03"], { orden: "primer",  fecha: "2027-03-18", dia: "18", mes: "marzo",     anio: "2027", sede: "", anfitrion: "" });
+Object.assign(EVENTOS["2027-06"], { orden: "segundo", fecha: "2027-06-17", dia: "17", mes: "junio",     anio: "2027", sede: "", anfitrion: "" });
+Object.assign(EVENTOS["2027-12"], { orden: "tercer",  fecha: "2027-12-16", dia: "16", mes: "diciembre", anio: "2027", sede: "", anfitrion: "" });

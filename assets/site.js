@@ -72,7 +72,8 @@ const ETIQUETAS = {
   area: 'Área tecnológica', perfil: 'LinkedIn o web', modalidad: 'Modalidad preferida',
   origen: 'Origen guatemalteco', aporte: 'Qué le gustaría aportar o llevarse',
   conocido: 'Cómo ha conocido la iniciativa', referencia: 'Referencia', encuentros: 'Encuentros',
-  persona: 'Persona propuesta', proponente: 'Propuesta por', motivo: 'Motivo', mensaje: 'Mensaje'
+  persona: 'Persona propuesta', proponente: 'Propuesta por', motivo: 'Motivo', mensaje: 'Mensaje',
+  web: 'Web', formas: 'Cómo le gustaría sumarse'
 };
 
 function referencia() {
@@ -118,6 +119,17 @@ function confirmar(form, datos, porCorreo) {
         : 'Te escribiré personalmente en los próximos días para confirmar tu plaza y la modalidad. La fecha exacta la conocerás antes de que se publique.'}</p>
       <p style="margin:0;font-size:14.5px;color:var(--suave)">Guarda la referencia: la usaremos en todas las comunicaciones de la primera mesa.</p>
     </div>`;
+  } else if (tipo === 'institucion') {
+    const nombre = (datos.nombre || '').split(' ')[0];
+    html = `<div class="recibido" role="status" tabindex="-1">
+      <p class="antetitulo">${porCorreo ? 'Casi listo' : 'Recibido'}</p>
+      <h3>${nombre ? 'Gracias, ' + escapar(nombre) + '.' : 'Gracias.'}</h3>
+      <p>${porCorreo
+        ? 'Se ha abierto tu correo con la propuesta escrita: envíalo para completarla. Si no se ha abierto, escribe a <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a>.'
+        : 'Te escribo en los próximos días para hablar veinte minutos y dejar por escrito qué aporta cada parte.'}</p>
+      <p style="margin:0">Mientras tanto, el material para difundir ya está listo.</p>
+      <div class="botones" style="justify-content:center;margin:18px 0 0"><a class="btn btn-p" href="./kit.html">Abrir el kit de difusión</a></div>
+    </div>`;
   } else {
     html = `<div class="recibido" role="status" tabindex="-1">
       <h3>${porCorreo ? 'Mensaje preparado' : 'Recibido. Gracias.'}</h3>
@@ -151,7 +163,12 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
     }
     const fd = new FormData(form);
     const datos = Object.fromEntries(fd.entries());
-    if (fd.getAll('encuentros').length) datos.encuentros = fd.getAll('encuentros').join(', ');
+    if (form.dataset.tipo === 'institucion' && !form.querySelector('input[name=formas]:checked')) {
+      avisar('Elige al menos una forma de sumarte.', form.parentElement);
+      form.querySelector('input[name=formas]').focus();
+      return;
+    }
+    ['encuentros', 'formas'].forEach(k => { if (fd.getAll(k).length) datos[k] = fd.getAll(k).join(', '); });
     delete datos.consent;
     const asunto = (form.dataset.asunto || 'Contacto') + (datos.referencia ? ' · ' + datos.referencia : '');
 
@@ -182,6 +199,23 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
     confirmar(form, datos, true);
   });
 });
+
+/* --- Instituciones que acompañan (datos en assets/aliados.js) --- */
+if (typeof ALIADOS !== 'undefined' && ALIADOS.length) {
+  document.querySelectorAll('[data-aliados]').forEach(sec => {
+    const lista = sec.querySelector('.aliados');
+    lista.innerHTML = ALIADOS.map(a => {
+      const marca = a.logo
+        ? `<img src="${escapar(a.logo)}" alt="${escapar(a.nombre)}" loading="lazy">`
+        : `<b>${escapar(a.nombre)}</b>`;
+      const dentro = `${marca}${a.papel ? '<span>' + escapar(a.papel) + '</span>' : ''}`;
+      return a.web
+        ? `<li><a href="${escapar(a.web)}" target="_blank" rel="noopener">${dentro}</a></li>`
+        : `<li>${dentro}</li>`;
+    }).join('');
+    sec.hidden = false;
+  });
+}
 
 /* --- Preseleccionar encuentro desde ?e= --- */
 const pe = new URLSearchParams(location.search).get('e');

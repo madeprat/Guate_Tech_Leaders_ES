@@ -421,3 +421,47 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .saber p{color:#b7cbe4;font-size:15px;margin:0;line-height:1.5}
 @media (max-width:1100px){.saberes{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:640px){.saberes{grid-template-columns:1fr 1fr}.saber{padding:20px 16px}.saber:last-child{grid-column:1/-1}}
+/* =================== instituciones que acompañan =================== */
+.aliados{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.aliados li a,.aliados li > b,.aliados li > img{display:flex}
+.aliados li a,.aliados li{text-decoration:none}
+.aliados li > a,.aliados li:not(:has(a)){flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:130px;padding:22px;background:#fff;border:1px solid var(--linea);border-radius:14px;text-align:center;color:var(--tinta)}
+.aliados img{max-height:56px;max-width:160px;width:auto;object-fit:contain}
+.aliados b{font-size:17px;line-height:1.25}
+.aliados span{font-size:13px;color:var(--suave)}
+.aliados a:hover{border-color:var(--azul)}
+/* =================== kit de difusión =================== */
+.kit-ctrl{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:18px;align-items:end}
+.kit-ctrl label{display:block;font-size:14.5px;font-weight:650;color:var(--tinta);margin-bottom:6px}
+.kit-ctrl select,.kit-ctrl input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--tinta);background:#fff;border:1.5px solid var(--linea);border-radius:7px;padding:11px 13px}
+.kit-ctrl input[type=file]{font-size:14px;max-width:100%}
+.kit-ctrl .opc{font-weight:400;color:var(--suave)}
+.kit-ctrl .ayuda{font-size:13px;color:var(--suave);margin:6px 0 0}
+@media (max-width:860px){.kit-ctrl{grid-template-columns:1fr}}
+.momento{display:inline-flex;border:1.5px solid var(--linea);border-radius:999px;padding:4px;background:#fff;margin:26px 0 0}
+.momento button{font:inherit;font-size:15px;font-weight:600;border:0;background:none;color:var(--texto);padding:9px 20px;border-radius:999px;cursor:pointer}
+.momento button[aria-pressed=true]{background:var(--azul);color:#fff}
+.piezas{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:900px){.piezas{grid-template-columns:1fr}}
+.pieza{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:24px 24px 20px;display:flex;flex-direction:column}
+.pieza.ancha{grid-column:1/-1}
+.pieza-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.pieza-cab h3{font-size:19px;margin:0}
+.pieza-cab .eti{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--azul)}
+.pieza pre{white-space:pre-wrap;font:inherit;font-size:15.5px;line-height:1.6;color:var(--texto);background:var(--fondo);border-radius:8px;padding:18px;margin:0 0 14px;flex:1}
+.pieza .btn{align-self:flex-start;padding:9px 16px;font-size:14.5px}
+.pieza .aviso{margin:8px 0 0}
+.borrador{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#fff4e0;color:#8a5200;border:1px solid #f1d29e;border-radius:6px;padding:3px 8px}
+.lienzos{display:grid;grid-template-columns:1.6fr 1fr .62fr;gap:22px;align-items:start}
+@media (max-width:900px){.lienzos{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.lienzos{grid-template-columns:1fr}}
+.lienzo{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px}
+.lienzo canvas{width:100%;height:auto;display:block;border-radius:8px;background:var(--marino)}
+.lienzo p{font-size:14px;color:var(--suave);margin:10px 2px 10px}
+.lienzo .btn{padding:9px 16px;font-size:14.5px}
+.colores{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0;margin:0}
+.colores li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--linea);border-radius:10px;padding:8px 14px 8px 8px;font-size:14px}
+.colores i{width:28px;height:28px;border-radius:6px;display:block;border:1px solid rgba(0,0,0,.08)}
+.opciones.dos-op{grid-template-columns:repeat(2,1fr)}
+@media (max-width:720px){.opciones.dos-op{grid-template-columns:1fr}}
+[hidden]{display:none !important}
