@@ -468,3 +468,19 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .tres.cuatro{grid-template-columns:repeat(4,1fr);gap:32px}
 @media (max-width:900px){.tres.cuatro{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.tres.cuatro{grid-template-columns:1fr}}
+/* =================== ecosistema =================== */
+.eco{max-width:980px;margin:0 auto;border:1px solid var(--linea);border-radius:20px;padding:28px;background:var(--fondo)}
+.eco-centro{background:linear-gradient(160deg,var(--marino),#164a8a);color:#cfe1f6;border-radius:16px;padding:30px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.eco-num{font-size:13px;font-weight:700;letter-spacing:.2em;color:#9cc3f0}
+.eco-centro b{font-size:clamp(24px,3vw,32px);color:#fff;letter-spacing:-.02em;line-height:1.15}
+.eco-sub{font-size:17px;font-weight:650;color:#fff}
+.eco-ejes{font-size:15px;color:#b7cbe4}
+.eco-ramas{position:relative;height:46px;margin:0 12.5%}
+.eco-ramas::before{content:"";position:absolute;left:50%;top:0;height:22px;border-left:2px solid #9fb0c6}
+.eco-ramas::after{content:"";position:absolute;left:0;right:0;top:22px;height:24px;border:2px solid #9fb0c6;border-bottom:0;background:linear-gradient(#9fb0c6,#9fb0c6) 33.33% 0/2px 100% no-repeat,linear-gradient(#9fb0c6,#9fb0c6) 66.66% 0/2px 100% no-repeat}
+.eco-aliados{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.eco-aliados div{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.eco-aliados svg{width:28px;height:28px;color:var(--azul)}
+.eco-aliados b{color:var(--tinta);font-size:16px}
+.eco-pie{text-align:center;color:var(--suave);font-size:15px;margin:18px 0 0}
+@media (max-width:720px){.eco{padding:18px}.eco-aliados{grid-template-columns:1fr 1fr}.eco-ramas{display:none}.eco-aliados{margin-top:14px}}
