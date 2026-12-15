@@ -33,3 +33,12 @@ No crear el libro en una cuenta personal distinta. El instalador comprueba que l
  
 ## Alcance pendiente
 Panel web privado, aprobación y confirmación automáticas, gestión de formularios institucionales, cambios de modalidad por interesado, recordatorios, asistencia, informes y auditoría de ediciones. El registro no se considera operativo hasta desplegarlo y probarlo desde el dominio real.
+
+## Aviso de nuevas solicitudes al responsable (V1.0.1)
+ 
+- En el proyecto Apps Script existente, sustituye el contenido de Code.gs por la versión actual de Registro.gs. No crees otro proyecto ni ejecutes el instalador de nuevo.
+- En Configuración del proyecto > Propiedades del script añade ADMIN_EMAIL con la dirección privada del responsable. No incluirla en GitHub. Mantén SHEET_ID y SEND_ACK sin cambios. El aviso incluye referencia y enlace al libro privado, no los datos del inscrito. El destinatario debe tener acceso autorizado al libro.
+- Ejecuta probarAvisoAdministrador desde el editor y comprueba la recepción y la fila PRUEBA-ADMIN en Comunicaciones. Si falla, revisa autorización y cuota de MailApp.
+- En Gestionar implementaciones, edita la implementación existente y selecciona Nueva versión; mantén ejecutar como propietario y acceso Cualquier usuario. Verifica que la URL /exec no cambia.
+- El aviso es independiente del acuse al participante. El registro queda almacenado incluso si el aviso falla; revisa Comunicaciones. No se envían avisos retrospectivos ni al repetir una referencia ya procesada. El envío no tiene garantía de entrega y comparte cuota con los acuses.
+- Para habilitar el acuse al participante, ejecuta activarAcuses solo tras comprobar las condiciones de privacidad, cuota y controles antispam; haz una nueva inscripción controlada. Las solicitudes anteriores requieren confirmación manual.
