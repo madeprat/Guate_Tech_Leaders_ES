@@ -141,9 +141,11 @@ function confirmar(form, datos, porCorreo) {
       <h3>${nombre ? 'Gracias, ' + escapar(nombre) + '.' : 'Gracias.'}</h3>
       <p>${porCorreo
         ? 'Se ha abierto tu correo con la propuesta escrita: envíalo para completarla. Si no se ha abierto, escribe a <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a>.'
-        : 'Te escribo en los próximos días para hablar veinte minutos y dejar por escrito qué aporta cada parte.'}</p>
+        : 'Gracias por vuestra propuesta. Nos pondremos en contacto para concretar juntos la colaboración.'}</p>
+      <p style="font-size:14px;color:var(--suave)">Referencia: <b>${escapar(datos.referencia||'')}</b></p>
       <p style="margin:0">Mientras tanto, el material para difundir ya está listo.</p>
-      <div class="botones" style="justify-content:center;margin:18px 0 0"><a class="btn btn-p" href="./kit.html">Abrir el kit de difusión</a></div>
+      <div class="botones" style="justify-content:center;margin:18px 0 0"><a class="btn btn-p" href="./kit.html">Explorar Q Chilero kit</a></div>
+      ${porCorreo ? '<details style="margin-top:16px;text-align:left"><summary>Copiar mi propuesta</summary><textarea readonly aria-label="Datos de la propuesta" rows="8" style="width:100%;font:inherit">'+escapar(Object.entries(datos).filter(([,v])=>String(v).trim()).map(([k,v])=>(ETIQUETAS[k]||k)+': '+v).join('\n'))+'</textarea></details>' : ''}
     </div>`;
   } else {
     html = `<div class="recibido" role="status" tabindex="-1">
@@ -153,6 +155,7 @@ function confirmar(form, datos, porCorreo) {
         : 'Lo leo personalmente y te respondo en los próximos días.'}</p>
     </div>`;
   }
+  if(tipo==='institucion'&&porCorreo){const old=caja.querySelector('.recibido');if(old)old.remove();caja.insertAdjacentHTML('beforeend',html);caja.querySelector('.recibido').focus();return;}
   caja.innerHTML = html;
   const r = caja.querySelector('.recibido');
   if (r) r.focus();
@@ -161,7 +164,7 @@ function confirmar(form, datos, porCorreo) {
 document.querySelectorAll('form[data-tipo]').forEach(form => {
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (form.dataset.tipo === 'prerreserva' || form.dataset.tipo === 'inscripcion') {
+    if (['prerreserva','inscripcion','institucion'].includes(form.dataset.tipo)) {
       const marcados = form.querySelectorAll('input[name=encuentros]');
       if (marcados.length && !form.querySelector('input[name=encuentros]:checked')) {
         avisar('Elige al menos un encuentro.', form.parentElement);
@@ -174,7 +177,7 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
         campo.type = 'hidden'; campo.name = 'referencia';
         form.appendChild(campo);
       }
-      if (!campo.value) campo.value = referencia();
+      if (!campo.value) campo.value = form.dataset.tipo === 'institucion' ? referencia().replace('GTL-27-','INST-') : referencia();
     }
     const fd = new FormData(form);
     const datos = Object.fromEntries(fd.entries());
@@ -187,6 +190,9 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
     if (form.dataset.tipo === 'inscripcion' && datos.consent) {
       datos.consent = 'Acepto el tratamiento de mis datos para valorar mi solicitud, contactarme y gestionar mi participación en los encuentros.';
       fd.set('consent', datos.consent);
+    } else if (form.dataset.tipo === 'institucion' && datos.consent) {
+      datos.consent = 'Acepto que estos datos se usen solo para hablar de la colaboración.';
+      fd.set('consent',datos.consent);
     } else {
       delete datos.consent;
     }
@@ -194,14 +200,26 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
 
     // Registro de participación: POST simple para evitar preflight CORS.
     // No declarar éxito sin confirmación JSON del servidor.
-    if (form.dataset.tipo === 'inscripcion' && CONFIG.registroGoogleActivo && CONFIG.registroGoogle) {
+    if (['inscripcion','institucion'].includes(form.dataset.tipo) && CONFIG.registroGoogleActivo && CONFIG.registroGoogle) {
       const btn = form.querySelector('button[type=submit]');
       if (btn.disabled) return;
       const original = btn.textContent;
       btn.textContent = 'Enviando…'; btn.disabled = true;
       const params = new URLSearchParams(Object.entries(datos));
-      params.set('tipo', 'inscripcion');
+      params.set('tipo', form.dataset.tipo);
       try {
+        if(form.dataset.tipo === 'institucion') {
+          const health=await fetch(CONFIG.registroGoogle,{credentials:'omit',cache:'no-store'});
+          if(!health.ok)throw Error('HTTP');
+          const caps=await health.json();
+          if(caps.service!=='502tech34-registro')throw Error('Servicio desconocido');
+          if(caps.instituciones!==true){
+            // La versión anterior no recibe instituciones. Mantener el mecanismo de correo hasta el despliegue.
+            const cuerpo=Object.entries(datos).filter(([,v])=>String(v).trim()).map(([k,v])=>`${ETIQUETAS[k]||k}: ${v}`).join('\n');
+            window.location.href=`mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+            btn.textContent=original;btn.disabled=false;confirmar(form,datos,true);return;
+          }
+        }
         const response = await fetch(CONFIG.registroGoogle, {
           method: 'POST', body: params, redirect: 'follow', credentials: 'omit'
         });
