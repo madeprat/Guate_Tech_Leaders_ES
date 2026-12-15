@@ -6,7 +6,9 @@ const CONFIG = {
   linkedin: "https://www.linkedin.com/in/madelaine-r-c-55906387/",
   // Endpoint de https://formspree.io (p. ej. "https://formspree.io/f/abcdwxyz").
   // Vacío: los formularios abren el gestor de correo con los datos ya escritos.
-  formspree: ""
+  formspree: "",
+  // URL /exec del despliegue Apps Script, solo tras verificarlo. Vacío mantiene el envío actual.
+  registroGoogle: ""
 };
 const SITIO = "https://502tech34.prat-cas.com/";
 /* ============================================================ */
@@ -86,7 +88,7 @@ const ETIQUETAS = {
 function referencia() {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let r = '';
-  const v = new Uint32Array(4);
+  const v = new Uint32Array(12);
   (window.crypto || window.msCrypto).getRandomValues(v);
   v.forEach(n => { r += abc[n % abc.length]; });
   return 'GTL-27-' + r;
@@ -188,6 +190,31 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
       delete datos.consent;
     }
     const asunto = (form.dataset.asunto || 'Contacto') + (datos.referencia ? ' · ' + datos.referencia : '');
+
+    // Registro de participación: POST simple para evitar preflight CORS.
+    // No declarar éxito sin confirmación JSON del servidor.
+    if (form.dataset.tipo === 'inscripcion' && CONFIG.registroGoogle) {
+      const btn = form.querySelector('button[type=submit]');
+      if (btn.disabled) return;
+      const original = btn.textContent;
+      btn.textContent = 'Enviando…'; btn.disabled = true;
+      const params = new URLSearchParams(Object.entries(datos));
+      params.set('tipo', 'inscripcion');
+      try {
+        const response = await fetch(CONFIG.registroGoogle, {
+          method: 'POST', body: params, redirect: 'follow', credentials: 'omit'
+        });
+        if (!response.ok) throw Error('HTTP');
+        const result = await response.json();
+        if (result.ok !== true || result.referencia !== datos.referencia) throw Error('Registro no confirmado');
+        confirmar(form, datos, false);
+        return;
+      } catch (error) {
+        btn.textContent = original; btn.disabled = false;
+        avisar('No hemos podido confirmar la recepción. Reintenta sin modificar los datos o escribe a ' + CONFIG.email + ' indicando ' + datos.referencia + '.', form.parentElement);
+        return;
+      }
+    }
 
     if (CONFIG.formspree) {
       const btn = form.querySelector('button[type=submit]');
