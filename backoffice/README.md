@@ -85,3 +85,7 @@ Actualiza únicamente **Admin.gs** y **Backoffice.html** en el proyecto Apps Scr
 - Los correos HTML incluyen el contenido equivalente en texto plano, datos del encuentro, modalidad, enlace a su página y calendario para confirmaciones. Los datos se toman del calendario de los tres encuentros publicado en el repositorio. La sede y el acceso no se inventan.
 - No se reenvían confirmaciones ya registradas como enviadas o de resultado incierto. Para corregir un correo anterior, revisar primero el registro y contactar manualmente con el destinatario con la fecha verificada.
 - Pruebas simuladas: identificadores normales y fechas de Sheets, rechazo de fechas desconocidas, plantillas de los tres eventos, acuse múltiple, escape HTML, bloqueo de eventos no válidos y formato de escritura. Falta prueba real de Gmail y acceso después del despliegue.
+
+## V1.4.1 — faja textil en los correos
+
+El encabezado de confirmación y acuse incluye la faja original de assets/img/faja.svg rasterizada a PNG e incorporada como imagen inline CID. No requiere peticiones externas ni permisos adicionales. Si el cliente de correo oculta imágenes, los datos del encuentro siguen siendo legibles. Actualiza Registro.gs (Código.gs), guarda, ejecuta probarCorreoConfirmacion y comprueba la apariencia. Publica nuevas versiones de ambas implementaciones existentes para aplicar el cambio. Si aún no instalaste V1.4, actualiza también Admin.gs. No requiere cambios de datos ni de Backoffice.html.
