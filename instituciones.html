@@ -68,6 +68,21 @@
   .instituciones dialog{padding:20px 16px}
   .instituciones .inst-contacto .btn{width:100%}
 }
+
+/* Iconos lineales y jerarquía editorial de las modalidades. */
+.instituciones .inst-icon{display:block;width:26px;height:26px;flex:none;color:var(--azul)}
+.instituciones .valor-grid{row-gap:24px}
+.instituciones .valor-grid li{border:0;padding:4px 0 12px}
+.instituciones .valor-grid .inst-icon{width:30px;height:30px;margin-bottom:12px}
+.instituciones .inst-opciones summary{display:flex;align-items:center;gap:14px;padding:17px 36px 17px 0;min-height:76px}
+.instituciones .inst-opciones summary .inst-icon{width:23px;height:23px}
+.instituciones .inst-resumen{display:flex;flex-direction:column;gap:3px;line-height:1.35;min-width:0}
+.instituciones .inst-resumen b{font-weight:650}
+.instituciones .inst-resumen>span{font-size:15px;font-weight:400;color:var(--suave)}
+.instituciones .inst-opciones summary::after{content:"";width:8px;height:8px;top:50%;right:8px;border-top:1.7px solid var(--azul);border-right:1.7px solid var(--azul);transform:translateY(-50%) rotate(45deg)}
+.instituciones .inst-opciones details[open] summary::after{content:"";transform:translateY(-65%) rotate(135deg)}
+.instituciones .inst-opciones details>p,.instituciones .inst-opciones details>a{margin-left:37px}
+@media(max-width:720px){.instituciones .valor-grid{row-gap:12px}.instituciones .valor-grid li{padding:4px 0 10px}.instituciones .inst-opciones details>p,.instituciones .inst-opciones details>a{margin-left:0}}
 </style>
 </head>
 <body>
@@ -94,10 +109,10 @@
   <div class="wrap">
     <div class="intro-sec"><span class="antetitulo">El valor de formar parte</span><h2 class="grande" id="valor-titulo">Conectar talento. Multiplicar posibilidades.</h2></div>
     <ul class="valor-grid">
-      <li><h3>Conoce el talento.</h3><p>Profesionales con experiencia, criterio y capacidad de decisión en tecnología.</p></li>
-      <li><h3>Amplía tu horizonte.</h3><p>Nuevas conexiones entre personas y organizaciones de los ecosistemas de Guatemala y España.</p></li>
-      <li><h3>Multiplica las posibilidades.</h3><p>Conocimiento compartido, nuevas perspectivas y oportunidades de colaboración.</p></li>
-      <li><h3>Forma parte del origen.</h3><p>Acompaña la construcción de una comunidad desde sus primeros pasos.</p></li>
+      <li><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><h3>Conoce el talento.</h3><p>Profesionales con experiencia, criterio y capacidad de decisión en tecnología.</p></li>
+      <li><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg><h3>Amplía tu horizonte.</h3><p>Nuevas conexiones entre personas y organizaciones de los ecosistemas de Guatemala y España.</p></li>
+      <li><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 22h4M8 14c-1.6-1.2-3-3-3-6a7 7 0 1 1 14 0c0 3-1.4 4.8-3 6-.6.5-1 1.2-1 2H9c0-.8-.4-1.5-1-2Z"/></svg><h3>Multiplica las posibilidades.</h3><p>Conocimiento compartido, nuevas perspectivas y oportunidades de colaboración.</p></li>
+      <li><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22V3m0 1c5-4 10 4 16 0v12c-6 4-11-4-16 0"/></svg><h3>Forma parte del origen.</h3><p>Acompaña la construcción de una comunidad desde sus primeros pasos.</p></li>
     </ul>
   </div>
 </section>
@@ -118,22 +133,22 @@
     <div class="intro-sec"><span class="antetitulo">Cómo construir juntos</span><h2 class="grande" id="formas-titulo">Hay muchas formas de sumar.</h2><p>Cada colaboración es diferente. Lo importante es lo que podemos construir juntos.</p></div>
     <div class="faq inst-opciones">
       <details>
-        <summary>Conectar · Profesionales y organizaciones</summary>
+        <summary><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg><span class="inst-resumen"><b>Conectar</b><span>Profesionales y organizaciones.</span></span></summary>
         <p>Facilita presentaciones, identifica talento tecnológico y conecta a personas de tu ecosistema con nuestra comunidad. Siempre con su conocimiento y consentimiento.</p>
         <a class="enlace flecha" href="#sumarse" data-inst-contacto data-forma="Conectar">Me interesa conectar</a>
       </details>
       <details>
-        <summary>Colaborar · Conocimiento e iniciativas</summary>
+        <summary><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m2 12 4-7 4 1 2-1 4 1 6 6-4 5-2 2a2 2 0 0 1-3 0l-1-1a2 2 0 0 1-3 0l-5-5Z"/><path d="m10 6-3 4a2 2 0 0 0 3 2l2-2 6 6M2 12l3 2m17-2-4 5m-6 1-3-3m6 2-3-3"/></svg><span class="inst-resumen"><b>Colaborar</b><span>Conocimiento e iniciativas.</span></span></summary>
         <p>Explora iniciativas compartidas, conversaciones entre pares e intercambio de experiencias profesionales. Sin convertir los encuentros en actividades de captación comercial o académica.</p>
         <a class="enlace flecha" href="#sumarse" data-inst-contacto data-forma="Colaborar">Me interesa colaborar</a>
       </details>
       <details>
-        <summary>Acoger · Ser anfitrión de un encuentro</summary>
+        <summary><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21h18M5 21V5l8-2v18M13 10h6v11M8 8h2m-2 4h2m-2 4h2m6-2h1m-1 3h1"/></svg><span class="inst-resumen"><b>Acoger</b><span>Ser anfitrión de un encuentro.</span></span></summary>
         <p>Abre las puertas al talento: facilita una sala en Madrid con conexión para la participación online. 502tech34 conserva su convocatoria, agenda, identidad y coordinación.</p>
         <a class="enlace flecha" href="#sumarse" data-inst-contacto data-forma="Acoger un encuentro">Me interesa acoger</a>
       </details>
       <details class="inst-modelo">
-        <summary>Nuestro modelo de colaboración</summary>
+        <summary><svg class="inst-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22c5-2 8-5 8-11V5l-8-3-8 3v6c0 6 3 9 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span class="inst-resumen"><b>Nuestro modelo de colaboración</b><span>Independencia y autonomía.</span></span></summary>
         <p>Una iniciativa independiente, transversal y no exclusiva. Cada organización conserva su identidad y autonomía. 502tech34 mantiene su dirección estratégica, marca, comunidad y agenda.</p>
         <div class="eco" role="img" aria-label="Guatemala Tech Leaders España, iniciativa independiente, en el centro de un ecosistema de aliados no exclusivos: universidades, empresas, instituciones y asociaciones.">
       <div class="eco-centro">
@@ -156,7 +171,7 @@
 
     <div class="inst-contacto" id="sumarse">
       <details id="inst-contacto-fallback">
-        <summary class="btn btn-p" data-inst-abrir>Iniciemos una conversación</summary>
+        <summary class="btn btn-p" data-inst-abrir>Hablemos</summary>
         <div class="form-caja">
       <form class="form" data-tipo="institucion" data-asunto="Institución · Guatemala Tech Leaders España">
         <div><label for="i-org">Institución o empresa *</label><input id="i-org" name="organizacion" type="text" autocomplete="organization" required></div>
@@ -179,7 +194,7 @@
       </details>
       <dialog id="inst-dialog" aria-labelledby="inst-dialog-titulo">
         <div class="dialog-top">
-          <h2 id="inst-dialog-titulo" tabindex="-1">Iniciemos una conversación.</h2>
+          <h2 id="inst-dialog-titulo" tabindex="-1">Hablemos</h2>
           <button type="button" class="dialog-cerrar" data-inst-cerrar aria-label="Cerrar formulario">Cerrar</button>
         </div>
         <p class="dialog-nota">Cada colaboración se define conjuntamente, respetando la identidad y la autonomía de cada organización.</p>
