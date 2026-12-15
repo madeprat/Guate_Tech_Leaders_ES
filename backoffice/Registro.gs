@@ -12,6 +12,7 @@ const GTL = {
     Solicitudes: ['Referencia','Fecha','Email','Huella','Estado proceso','Estado acuse','ID profesional','Datos JSON'],
     Instituciones: ['ID','Institución','Contacto','Email','Estado','Notas'],
     SolicitudesInstitucionales: ["Referencia","Fecha","Institución","Contacto","Cargo","Email","Formas","Mensaje","Consentimiento","Huella","Estado","ID institución","Acuse","Web","Principios","Próxima acción","Fecha próxima acción"],
+    SolicitudesRecurrentes: ["Referencia","Fecha","Email","Encuentros","Modalidad","Consentimiento","Huella","Estado","Evidencia","ID profesional","Acuse"],
     SolicitudesColaboradores: ["Referencia","Fecha","Nombre","Email","País","Perfil","Misiones","Encuentro","Aportación","Consentimiento","Principios","Huella","Estado","Próxima acción","Fecha próxima acción","Acuse","ID profesional vinculado"],
     FichasColaboracion: ["ID","ID institución","Contacto","Cargo","Email","Formas","Encuentros","Sede","Publicación nombre y logo","Evidencia autorización","Aporta institución","Aporta iniciativa","Conformidad institución","Fecha institución","Conformidad iniciativa","Fecha iniciativa","Evidencia acuerdo","Estado","Próxima acción","Fecha próxima acción","Actualización"],
     Colaboradores: ['ID profesional','Tipo','Estado','Notas'],
@@ -90,6 +91,7 @@ function rows_(sh){
 }
 function hash_(value){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value).map(x=>('0'+((x+256)%256).toString(16)).slice(-2)).join('');}
 function doPost(e) {
+  if(e&&e.parameter&&e.parameter.tipo==='retorno')return registrarRetorno_(e);
   if(e&&e.parameter&&e.parameter.tipo==='colaborador')return registrarColaborador_(e);
   if(e&&e.parameter&&e.parameter.tipo==='institucion')return registrarInstitucion_(e);
   let d;
@@ -243,14 +245,14 @@ function probarCorreosComunidad(){
 /* Registro institucional y fichas: tablas separadas del registro profesional. */
 const GTL_INST_CONSENT='Acepto que estos datos se usen solo para hablar de la colaboración.';
 const GTL_FORMAS=['Conectar','Colaborar','Acoger un encuentro','Otra propuesta'];
-const GTL_PRINCIPIOS='V1.0: Sin captación comercial, académica o de talento; confidencialidad y privacidad; independencia, sin agenda política ni exclusividad institucional.';
+const GTL_PRINCIPIOS='V1.0: Sin captación comercial, académica o de personal para fines propios; confidencialidad y privacidad; independencia, sin agenda política ni exclusividad institucional.';
 const GTL_COL_CONSENT='Acepto el tratamiento de mis datos para valorar y coordinar mi colaboración.';
 const GTL_MISIONES=['Difusión e identificación de talento','Diseño y comunicación','Apoyo técnico online','Acogida y logística en Madrid','Desarrollo web y herramientas digitales'];
 function prepararInstituciones(){
  exigirAdmin_();const props=PropertiesService.getScriptProperties(),ss=SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
  const lock=LockService.getScriptLock();lock.waitLock(15000);
  try{
-  ['SolicitudesInstitucionales','FichasColaboracion','SolicitudesColaboradores'].forEach(name=>{
+  ['SolicitudesInstitucionales','FichasColaboracion','SolicitudesColaboradores','SolicitudesRecurrentes'].forEach(name=>{
    const sh=ss.getSheetByName(name)||ss.insertSheet(name),h=GTL.sheets[name];
    if(!sh.getLastRow()){sh.getRange(1,1,1,h.length).setValues([h]).setBackground('#123A63').setFontColor('#ffffff').setFontWeight('bold');sh.setFrozenRows(1);sh.setColumnWidths(1,h.length,165);}
    else {
@@ -302,7 +304,6 @@ function validarColaborador_(p){
  function f(k,max,req){const v=String(p[k]||'').trim();if((req&&!v)||v.length>max)throw Error('INVALID');return v;}
  const d={ref:f('referencia',40,true),nombre:f('nombre',120,true),email:f('email',160,true).toLowerCase(),pais:f('pais',80,true),perfil:f('perfil',500,false),misiones:[...new Set(f('misiones',300,true).split(',').map(x=>x.trim()))].sort(),encuentro:f('encuentro',20,true),aporte:f('aporte',800,true),consent:f('consent',200,true),principios:f('principios',300,true)};
  if(p.website||p.tipo!=='colaborador'||!/^COL-[A-HJ-NP-Z2-9]{4,24}$/.test(d.ref)||!(/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/).test(d.email)||!d.misiones.length||d.misiones.some(x=>!GTL_MISIONES.includes(x))||!(d.encuentro==='General'||Object.prototype.hasOwnProperty.call(GTL.events,d.encuentro))||d.consent!==GTL_COL_CONSENT||d.principios!==GTL_PRINCIPIOS)throw Error('INVALID');
- if(d.misiones.includes('Acogida y logística en Madrid')&&d.pais.toLowerCase()!=='españa')throw Error('INVALID');
  return d;
 }
 function registrarColaborador_(e){
@@ -335,4 +336,28 @@ function correoColaborador_(d){
  const body=saludo+'\n\n'+intro+'\n'+next+'\n\nQ Chilero kit: '+url+'\n\nReferencia: '+d.ref+'\n502 Tech 34';
  const html='<div lang="es" style="background:#edf2f7;padding:24px 8px;font:16px/1.5 Arial,sans-serif;color:#233b50"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:auto;background:white;border:1px solid #d5e0eb"><tr><td style="background:#0a2240;padding:24px;color:white"><strong style="font-size:27px">502 <span style="color:#9cc3f0">Tech 34</span></strong><br>Guatemala Tech Leaders España</td></tr><tr><td style="padding:0;line-height:0;background:#c4161c"><img src="cid:faja502" alt="" width="620" height="22" style="display:block;width:100%;height:22px;border:0"></td></tr><tr><td style="padding:26px"><div style="font-size:12px;color:#245d96;font-weight:bold">PROPUESTA RECIBIDA</div><h1 style="font-size:28px;color:#0a2240">¡Hagamos que suceda!</h1><p><strong>'+esc(saludo)+'</strong></p><p>'+esc(intro)+'</p><p>'+esc(next)+'</p><p><a href="'+esc(url)+'" style="display:inline-block;background:#164a8a;color:white;padding:11px 17px;text-decoration:none;border-radius:5px;font-weight:bold">Explorar Q Chilero kit</a></p><p>¡Un abrazo!<br><strong>502 Tech 34</strong></p><p style="font-size:13px;color:#607487">Referencia: '+esc(d.ref)+'</p></td></tr></table></div>';
  return {to:d.email,subject:'502 Tech 34 · ¡Gracias por querer sumar!',body,htmlBody:html,inlineImages:{faja502:Utilities.newBlob(Utilities.base64Decode(GTL_FAJA_PNG),'image/png','faja502.png')},name:'502 Tech 34',replyTo:GTL.owner};
+}
+
+function validarRetorno_(p){
+ const ref=String(p.referencia||'').trim(),email=String(p.email||'').trim().toLowerCase(),modalidad=String(p.modalidad||''),consent=String(p.consent||'');
+ const fechas=String(p.encuentros||'').split(',').map(x=>x.trim()),encuentros=[...new Set(fechas.map(v=>Object.keys(GTL.events).find(k=>GTL.events[k]===v)))].sort();
+ if(p.website||p.tipo!=='retorno'||!/^RET-[A-HJ-NP-Z2-9]{4,24}$/.test(ref)||email.length>160||!(/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/).test(email)||!GTL.modes.includes(modalidad)||!encuentros.length||encuentros.some(x=>!x)||consent!==GTL.consent)throw Error('INVALID');
+ return {ref,email,encuentros,modalidad,consent};
+}
+function registrarRetorno_(e){
+ const props=PropertiesService.getScriptProperties();if(props.getProperty('ECO_READY')!=='true')return json_({ok:false,code:'NOT_READY'});
+ let d;try{if(!e.postData||e.postData.length>12000)throw Error('INVALID');d=validarRetorno_(e.parameter||{});}catch(err){return json_({ok:false,code:'INVALID'});}
+ const lock=LockService.getScriptLock();if(!lock.tryLock(12000))return json_({ok:false,code:'BUSY'});
+ try{
+  const ss=SpreadsheetApp.openById(props.getProperty('SHEET_ID')),sh=ss.getSheetByName('SolicitudesRecurrentes'),comm=ss.getSheetByName('Comunicaciones'),audit=ss.getSheetByName('Auditoria'),now=new Date(),h=hash_(JSON.stringify(d)),all=rows_(sh);
+  const old=all.find(r=>r[0]===d.ref);if(old)return old[6]===h?json_({ok:true,referencia:d.ref}):json_({ok:false,code:'REFERENCE_CONFLICT'});
+  const recent=all.filter(r=>r[1] instanceof Date&&now-r[1]<3600000);
+  if(recent.length>=25||recent.filter(r=>r[2]===d.email).length>=3)return json_({ok:false,code:'RATE_LIMIT'});
+  const n=sh.getLastRow()+1;sh.getRange(n,4).setNumberFormat('@');
+  append_(sh,[d.ref,now,d.email,d.encuentros.join(', '),d.modalidad,d.consent,h,'Recibida','','','No enviado']);
+  SpreadsheetApp.flush();append_(audit,[now,d.ref,'Solicitud recurrente recibida']);
+  // No se consulta ni modifica la identidad pública, ni se concede plaza. El gestor verifica la solicitud.
+  try{avisarAdmin_(props,ss,comm,d.ref);}catch(err){}
+  return json_({ok:true,referencia:d.ref});
+ }catch(err){return json_({ok:false,code:'SERVER_ERROR'});}finally{lock.releaseLock();}
 }
