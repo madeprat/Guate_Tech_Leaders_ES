@@ -9,7 +9,7 @@ const CONFIG = {
   formspree: "",
   // URL /exec del despliegue Apps Script. Activar solo tras superar pruebas en el dominio real.
   registroGoogle: "https://script.google.com/macros/s/AKfycbxBKcU7PQx79v1alSOQMdstHB0oxfCMwkxJoXIIixS3GWXzrmMkrTrToCmmtuBru5-MdA/exec",
-  registroGoogleActivo: false
+  registroGoogleActivo: true
 };
 const SITIO = "https://502tech34.prat-cas.com/";
 /* ============================================================ */
