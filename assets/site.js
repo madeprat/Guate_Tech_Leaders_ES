@@ -2,7 +2,7 @@
    CONFIGURACIÓN — lo único que puede hacer falta tocar
    ============================================================ */
 const CONFIG = {
-  email: "madelainedepratdesaba@gmail.com",
+  email: "502tech34@gmail.com",
   linkedin: "https://www.linkedin.com/in/madelaine-r-c-55906387/",
   // Endpoint de https://formspree.io (p. ej. "https://formspree.io/f/abcdwxyz").
   // Vacío: los formularios abren el gestor de correo con los datos ya escritos.
