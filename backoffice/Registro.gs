@@ -23,8 +23,7 @@ const GTL = {
   consent: 'Acepto el tratamiento de mis datos para valorar mi solicitud, contactarme y gestionar mi participación en los encuentros.'
 };
 function instalarRegistro() {
-  const account = Session.getEffectiveUser().getEmail();
-  if (account.toLowerCase() !== GTL.owner) throw Error('Ejecuta desde la cuenta del proyecto: '+GTL.owner);
+  exigirAdmin_();
   const props = PropertiesService.getScriptProperties();
   let id = props.getProperty('SHEET_ID');
   let ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('502 Tech 34 Management');
@@ -56,7 +55,13 @@ function instalarRegistro() {
   return ss.getUrl();
 }
 function json_(obj) {return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);}
-function doGet() {return json_({service:'502tech34-registro',version:'1.0'});}
+function doGet(e) {
+  if(e&&e.parameter&&e.parameter.admin==='1'){
+    try{exigirAdmin_();return HtmlService.createHtmlOutputFromFile('Backoffice').setTitle('502 Tech 34 · Gestión privada');}
+    catch(err){return json_({ok:false,code:'ACCESS_DENIED'});}
+  }
+  return json_({service:'502tech34-registro',version:'1.0'});
+}
 function valid_(p) {
   function field(k,max,req) {const v=String(p[k]||'').trim();if((req&&!v)||v.length>max)throw Error('INVALID');return v;}
   const d={ref:field('referencia',40,true),nombre:field('nombre',120,true),email:field('email',160,true).toLowerCase(),cargo:field('cargo',120,true),organizacion:field('organizacion',120,false),area:field('area',100,true),origen:field('origen',80,true),vinculo:field('vinculo',200,true),perfil:field('perfil',500,true),residencia:field('residencia',30,true),modalidad:field('modalidad',50,true),aporte:field('aporte',400,false),consent:field('consent',200,true),encuentros:field('encuentros',160,true).split(',').map(x=>x.trim())};
@@ -117,8 +122,8 @@ function doPost(e) {
   }catch(err){console.error('Error de registro V1 (sin datos personales)');return json_({ok:false,code:'SERVER_ERROR'});}
   finally{lock.releaseLock();}
 }
-function activarAcuses(){if(Session.getEffectiveUser().getEmail().toLowerCase()!==GTL.owner)throw Error('Cuenta incorrecta');PropertiesService.getScriptProperties().setProperty('SEND_ACK','true');}
-function desactivarAcuses(){PropertiesService.getScriptProperties().setProperty('SEND_ACK','false');}
+function activarAcuses(){exigirAdmin_();PropertiesService.getScriptProperties().setProperty('SEND_ACK','true');}
+function desactivarAcuses(){exigirAdmin_();PropertiesService.getScriptProperties().setProperty('SEND_ACK','false');}
 
 function avisarAdmin_(props,ss,comm,ref){
   const to=String(props.getProperty('ADMIN_EMAIL')||'').trim();
@@ -134,7 +139,7 @@ function avisarAdmin_(props,ss,comm,ref){
   append_(comm,[new Date(),ref,'Aviso administrador',state]);
 }
 function probarAvisoAdministrador(){
-  if(Session.getEffectiveUser().getEmail().toLowerCase()!==GTL.owner)throw Error('Cuenta incorrecta');
+  exigirAdmin_();
   const props=PropertiesService.getScriptProperties(),ss=SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
   if(!props.getProperty('ADMIN_EMAIL'))throw Error('Configura ADMIN_EMAIL en propiedades del script');
   avisarAdmin_(props,ss,ss.getSheetByName('Comunicaciones'),'PRUEBA-ADMIN');
