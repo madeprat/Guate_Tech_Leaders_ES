@@ -111,7 +111,7 @@ function expedienteInstitucion(v,p){
  if(!data.instReady){v.append(node('p','Ejecuta prepararInstituciones para habilitar fichas.','notice'));return;}
  const req=data.propuestas.filter(r=>r.orgId===p.id);
  v.append(node('h2','Propuestas recibidas'));
- req.forEach(r=>{const c=node('div',undefined,'subtask');c.append(node('b',r.contacto+' · '+r.cargo),node('p',r.email+' · '+r.formas),node('p',r.mensaje),node('small',r.fecha+' · '+r.ref),button('Preparar ficha desde propuesta',()=>editarColaboracion(v,p,{contacto:r.contacto,cargo:r.cargo,email:r.email,formas:r.formas}),true));v.append(c);});
+ req.forEach(r=>{const c=node('div',undefined,'subtask');c.append(node('b',r.contacto+' · '+r.cargo),node('p',r.email+' · '+r.formas),node('p',r.mensaje),node('small',r.fecha+' · '+r.ref),button('Preparar ficha desde propuesta',()=>editarColaboracion(v,p,{contacto:r.contacto,cargo:r.cargo,email:r.email,formas:r.formas,evidenciaPrincipios:r.principios?'Aceptación registrada en propuesta '+r.ref:''}),true));v.append(c);});
  v.append(node('h2','Fichas de colaboración'),button('Nueva ficha',()=>editarColaboracion(v,p,{contacto:p.contacto,email:p.email})));
  const fichas=data.fichas.filter(f=>f.orgId===p.id);
  if(!fichas.length)v.append(node('p','Todavía no hay fichas.','muted'));
@@ -137,6 +137,7 @@ function editarColaboracion(v,org,p){
  field('aportaInstitucion','Qué aporta la institución','textarea',null,false,true);field('aportaIniciativa','Qué aporta la iniciativa','textarea',null,false,true);
  field('conformidadInstitucion','Conformidad por la institución');field('fechaInstitucion','Fecha','date');field('conformidadIniciativa','Conformidad por la iniciativa');field('fechaIniciativa','Fecha','date');
  field('evidenciaAcuerdo','Evidencia del acuerdo (correo o documento)','textarea',null,false,true);
+ field('evidenciaPrincipios','Aceptación de principios (referencia o documento)','textarea',null,false,true);
  field('estado','Estado','text',['Borrador','En revisión','Acordada','En ejecución','Finalizada','Cancelada'],true).value=p.estado||'Borrador';
  field('proxima','Próxima acción');field('fechaProxima','Fecha prevista','date');
  const a=node('div',undefined,'actions wide'),b=node('button','Guardar ficha');b.type='submit';a.append(b,button('Cancelar',()=>expedienteInstitucion(v,org),true));f.append(a);
