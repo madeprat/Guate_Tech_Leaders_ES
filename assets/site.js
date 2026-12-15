@@ -7,8 +7,9 @@ const CONFIG = {
   // Endpoint de https://formspree.io (p. ej. "https://formspree.io/f/abcdwxyz").
   // Vacío: los formularios abren el gestor de correo con los datos ya escritos.
   formspree: "",
-  // URL /exec del despliegue Apps Script, solo tras verificarlo. Vacío mantiene el envío actual.
-  registroGoogle: ""
+  // URL /exec del despliegue Apps Script. Activar solo tras superar pruebas en el dominio real.
+  registroGoogle: "https://script.google.com/macros/s/AKfycbxBKcU7PQx79v1alSOQMdstHB0oxfCMwkxJoXIIixS3GWXzrmMkrTrToCmmtuBru5-MdA/exec",
+  registroGoogleActivo: false
 };
 const SITIO = "https://502tech34.prat-cas.com/";
 /* ============================================================ */
@@ -193,7 +194,7 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
 
     // Registro de participación: POST simple para evitar preflight CORS.
     // No declarar éxito sin confirmación JSON del servidor.
-    if (form.dataset.tipo === 'inscripcion' && CONFIG.registroGoogle) {
+    if (form.dataset.tipo === 'inscripcion' && CONFIG.registroGoogleActivo && CONFIG.registroGoogle) {
       const btn = form.querySelector('button[type=submit]');
       if (btn.disabled) return;
       const original = btn.textContent;
