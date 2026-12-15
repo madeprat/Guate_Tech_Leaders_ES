@@ -69,7 +69,7 @@ document.querySelectorAll('[data-compartir]').forEach(btn => {
 const ETIQUETAS = {
   nombre: 'Nombre y apellidos', email: 'Correo electrónico', telefono: 'Teléfono',
   cargo: 'Cargo o función', organizacion: 'Empresa o institución', ciudad: 'Ciudad',
-  area: 'Área tecnológica', perfil: 'LinkedIn o web', modalidad: 'Modalidad preferida',
+  area: 'Área tecnológica', perfil: 'Perfil o trayectoria profesional', vinculo: 'Trayectoria profesional en España', consent: 'Consentimiento', modalidad: 'Modalidad preferida',
   origen: 'Origen guatemalteco', aporte: 'Qué le gustaría aportar o llevarse',
   conocido: 'Cómo ha conocido la iniciativa', referencia: 'Referencia', encuentros: 'Encuentros',
   persona: 'Persona propuesta', proponente: 'Propuesta por', motivo: 'Motivo', mensaje: 'Mensaje',
@@ -95,18 +95,23 @@ function confirmar(form, datos, porCorreo) {
   let html;
   if (tipo === 'inscripcion') {
     const nombre = (datos.nombre || '').split(' ')[0];
-    const evs = [...form.querySelectorAll('input[name=encuentros]:checked')].map(i => i.dataset.ev);
-    const cal = (typeof EVENTOS !== 'undefined') ? evs.map(id => EVENTOS[id]).filter(Boolean).map(ev =>
-      `<a class="btn btn-s" href="${ev.g}" target="_blank" rel="noopener">${ev.t} · Google</a><a class="btn btn-s" href="${ev.i}" download>${ev.t} · Outlook/Apple</a>`).join('') : '';
     html = `<div class="recibido" role="status" tabindex="-1">
-      <p class="antetitulo">${porCorreo ? 'Casi listo' : 'Estás dentro'}</p>
-      <h3>${nombre ? '¡Gracias, ' + escapar(nombre) + '!' : '¡Gracias!'}</h3>
+      <p class="antetitulo">${porCorreo ? 'Solicitud preparada' : 'Solicitud recibida'}</p>
+      <h3>${nombre ? 'Gracias, ' + escapar(nombre) + '.' : 'Gracias.'}</h3>
       <p>${porCorreo
-        ? 'Se ha abierto tu correo con la inscripción escrita: envíalo para completarla. Si no se ha abierto, escribe a <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a>.'
-        : 'Te enviaremos la sede o el enlace antes de cada encuentro.'}</p>
-      ${cal ? '<p style="margin:18px 0 0;font-weight:650;color:var(--tinta)">Guárdalo en tu calendario</p><div class="cal-links">' + cal + '</div>' : ''}
-      <p style="margin:0;font-size:14px;color:var(--suave)">Tu código: <b>${escapar(datos.referencia)}</b></p>
+        ? 'Para completar tu solicitud, envía el mensaje preparado en tu correo. No se ha confirmado el envío. Si tu gestor de correo no se ha abierto, copia los datos y escríbenos a <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a>.'
+        : 'Tu solicitud está pendiente de revisión. Te escribiremos personalmente.'}</p>
+      <p>La participación se confirma por correo después de revisar tu perfil. Todavía no tienes una plaza confirmada.</p>
+      <p style="margin:0;font-size:14px;color:var(--suave)">Tu referencia: <b>${escapar(datos.referencia)}</b></p>
+      ${porCorreo ? '<details style="margin-top:16px;text-align:left"><summary>Copiar los datos de mi solicitud</summary><label for="solicitud-copia">Selecciona y copia este texto para enviarlo por correo:</label><textarea id="solicitud-copia" readonly rows="8" style="width:100%;font:inherit;font-size:14px;margin-top:8px">' + escapar(Object.entries(datos).filter(([,v])=>String(v).trim()!=='').map(([k,v])=> (ETIQUETAS[k]||k)+': '+v).join('\n')) + '</textarea></details>' : ''}
     </div>`;
+    if (porCorreo) {
+      const anterior = caja.querySelector('.recibido');
+      if (anterior) anterior.remove();
+      caja.insertAdjacentHTML('beforeend', html);
+      caja.querySelector('.recibido').focus();
+      return;
+    }
   } else if (tipo === 'prerreserva') {
     const nombre = (datos.nombre || '').split(' ')[0];
     html = `<div class="recibido" role="status" tabindex="-1">
@@ -169,7 +174,12 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
       return;
     }
     ['encuentros', 'formas'].forEach(k => { if (fd.getAll(k).length) datos[k] = fd.getAll(k).join(', '); });
-    delete datos.consent;
+    if (form.dataset.tipo === 'inscripcion' && datos.consent) {
+      datos.consent = 'Acepto el tratamiento de mis datos para valorar mi solicitud, contactarme y gestionar mi participación en los encuentros.';
+      fd.set('consent', datos.consent);
+    } else {
+      delete datos.consent;
+    }
     const asunto = (form.dataset.asunto || 'Contacto') + (datos.referencia ? ' · ' + datos.referencia : '');
 
     if (CONFIG.formspree) {
