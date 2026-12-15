@@ -75,3 +75,13 @@ Actualiza únicamente **Admin.gs** y **Backoffice.html** en el proyecto Apps Scr
 - La gestión de correos y acuses sigue siendo independiente. No se envían correos al editar o recuperar solicitudes.
 - Pruebas de aceptación: acceso anónimo denegado; extraer correo completo e incompleto; comprobar que una segunda importación de la misma referencia se rechaza; revisar y editar una ficha ficticia; verificar filtros y CSV; revisar vista previa de limpieza y cancelar antes de ejecutar; comprobar que se conservan fichas reales; verificar comunicación de prueba en ambos buzones.
 - Pruebas de código: sintaxis de servidor y cliente, extracción completa/incompleta, control de acceso y limpieza con registros simulados. Falta validar la interfaz y las escrituras reales después de desplegar.
+
+## V1.4 — correos con identidad visual y fechas fiables
+ 
+- Sustituye Código.gs por Registro.gs y Admin.gs por la versión actual. Conserva Backoffice.html V1.3. Guarda ambos scripts antes de publicar versiones.
+- Desde el editor, ejecuta probarCorreoConfirmacion para recibir una confirmación ficticia en el buzón oficial. No crea registros, no confirma plazas ni altera el historial de comunicaciones; el asunto comienza por [PRUEBA]. Comprueba la visualización y el reenvío.
+- Actualiza la implementación privada y la pública existentes seleccionando Nueva versión, sin cambiar sus URL ni permisos. La primera aplica la plantilla de confirmación, la segunda la plantilla de acuse si SEND_ACK está activo y la normalización de identificadores.
+- No ejecutar instalarRegistro de nuevo. El código reconoce identificadores yyyy-MM y fechas equivalentes del primer día del mes o del día oficial del encuentro; escribe los nuevos identificadores en formato texto. No modifica automáticamente las celdas históricas. Los identificadores ambiguos o desconocidos bloquean la confirmación y el envío: revisarlos contra la solicitud original.
+- Los correos HTML incluyen el contenido equivalente en texto plano, datos del encuentro, modalidad, enlace a su página y calendario para confirmaciones. Los datos se toman del calendario de los tres encuentros publicado en el repositorio. La sede y el acceso no se inventan.
+- No se reenvían confirmaciones ya registradas como enviadas o de resultado incierto. Para corregir un correo anterior, revisar primero el registro y contactar manualmente con el destinatario con la fecha verificada.
+- Pruebas simuladas: identificadores normales y fechas de Sheets, rechazo de fechas desconocidas, plantillas de los tres eventos, acuse múltiple, escape HTML, bloqueo de eventos no válidos y formato de escritura. Falta prueba real de Gmail y acceso después del despliegue.
