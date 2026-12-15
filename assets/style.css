@@ -510,3 +510,7 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .fecha-c .tema-c::after{content:" →"}
 .fecha-c .tema-c:hover{text-decoration:underline}
 .fecha-c.primera .tema-c{color:#fff}
+.ciclo{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.ciclo{grid-template-columns:1fr}}
+.firma-inst{text-align:center;margin:30px 0 4px;color:var(--tinta)}
+.sellos{text-align:center;font-size:14px;color:var(--suave);margin:0}
