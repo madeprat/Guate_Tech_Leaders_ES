@@ -17,7 +17,9 @@ function adminDatos(){
   const solicit=requests.map(r=>{const d=adminJson_(r[7]);return {ref:String(r[0]),fecha:adminFecha_(r[1]),email:String(r[2]),proceso:String(r[4]),acuse:String(r[5]),pid:String(r[6]),origen:d.canal||'Web',consentimiento:d.consent===GTL.consent||d.consentimiento==='Acreditado',evidencia:String(d.evidencia||''),encuentros:Array.isArray(d.encuentros)?d.encuentros:[],nombre:String(d.nombre||''),cargo:String(d.cargo||''),perfil:String(d.perfil||''),modalidad:String(d.modalidad||'')};});
   const prof=people.map(r=>({id:String(r[0]),fecha:adminFecha_(r[1]),nombre:String(r[2]),email:String(r[3]),cargo:String(r[4]),org:String(r[5]),area:String(r[6]),origen:String(r[7]),vinculo:String(r[8]),perfil:String(r[9]),residencia:String(r[10]),estado:String(r[11]),consentimiento:solicit.some(s=>s.pid===String(r[0])&&s.consentimiento)}));
   const ins=registrations.map(r=>({id:String(r[0]),pid:String(r[1]),evento:String(r[2]),modalidad:String(r[3]),aporte:String(r[4]),estado:String(r[5]),fecha:adminFecha_(r[6]),ref:String(r[7]),asistencia:String(r[8])}));
-  return {prof,ins,solicit,comm:comm.slice(-100).reverse().map(r=>({fecha:adminFecha_(r[0]),ref:String(r[1]),tipo:String(r[2]),estado:String(r[3])})),eventos:GTL.events,areas:GTL.areas,modes:GTL.modes,origins:GTL.origins,links:GTL.links.filter(v=>!v.includes('transición laboral')),config:{admin:PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL')||'',ack:PropertiesService.getScriptProperties().getProperty('SEND_ACK')==='true',cuota:MailApp.getRemainingDailyQuota()},url:ss.getUrl()};
+  const instituciones=rows_(ss.getSheetByName('Instituciones')).filter(r=>r[0]).map(r=>({id:String(r[0]),nombre:String(r[1]),contacto:String(r[2]),email:String(r[3]),estado:String(r[4]),notas:String(r[5])}));
+  const colaboradores=rows_(ss.getSheetByName('Colaboradores')).filter(r=>r[0]).map(r=>({pid:String(r[0]),tipo:String(r[1]),estado:String(r[2]),notas:String(r[3])}));
+  return {prof,ins,solicit,instituciones,colaboradores,comm:comm.slice(-100).reverse().map(r=>({fecha:adminFecha_(r[0]),ref:String(r[1]),tipo:String(r[2]),estado:String(r[3])})),eventos:GTL.events,areas:GTL.areas,modes:GTL.modes,origins:GTL.origins,links:GTL.links.filter(v=>!v.includes('transición laboral')),config:{admin:PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL')||'',ack:PropertiesService.getScriptProperties().getProperty('SEND_ACK')==='true',cuota:MailApp.getRemainingDailyQuota()},url:ss.getUrl()};
 }
 function adminImportar(p){
   return adminBloqueo_(ss=>{
@@ -28,7 +30,7 @@ function adminImportar(p){
     if(isNaN(when.getTime())||when>new Date(Date.now()+86400000))throw Error('Fecha no válida');
     const eventos=[...new Set(Array.isArray(p.eventos)?p.eventos:[])].sort();
     if(eventos.some(e=>!Object.prototype.hasOwnProperty.call(GTL.events,e))||(modalidad&&!GTL.modes.includes(modalidad)))throw Error('Encuentro o modalidad no válidos');
-    const ref=f('ref',40,false)||'MAN-'+Utilities.getUuid();
+    const ref=f('ref',40,false)||'MAN-'+hash_(JSON.stringify([email,fecha,canal,eventos,modalidad,perfil,aporte,evidencia,consentimiento])).slice(0,32);
     if(!/^[A-Za-z0-9-]{4,40}$/.test(ref))throw Error('Referencia no válida');
     const req=ss.getSheetByName('Solicitudes'),prof=ss.getSheetByName('Profesionales'),ins=ss.getSheetByName('Inscripciones'),audit=ss.getSheetByName('Auditoria');
     const prior=rows_(req).find(r=>String(r[0])===ref);
@@ -90,4 +92,70 @@ function adminConfig(p){
  if(p&&p.aviso===true)props.setProperty('ADMIN_EMAIL',GTL.owner);
  if(p&&p.aviso===false)props.deleteProperty('ADMIN_EMAIL');
  return true;
+}
+
+/* V1.2: operaciones administrativas, nunca invocables sin comprobar identidad. */
+function adminTexto_(value,max,required){const v=String(value==null?'':value).trim();if(v.length>max||(required&&!v))throw Error('Campo obligatorio o demasiado largo');return v;}
+function adminEditarProfesional(id,p){
+ return adminBloqueo_(ss=>{
+  const sh=ss.getSheetByName('Profesionales'),all=rows_(sh),i=all.findIndex(r=>r[0]===id);if(i<0)throw Error('Ficha no encontrada');
+  const r=all[i];p=p||{};
+  // El correo es la clave de identidad; no cambiarlo desde edición ordinaria.
+  const values=[adminTexto_(p.nombre,120,true),r[3],adminTexto_(p.cargo,120,false),adminTexto_(p.org,120,false),adminTexto_(p.area,100,false),adminTexto_(p.origen,80,false),adminTexto_(p.vinculo,200,false),adminTexto_(p.perfil,500,false),adminTexto_(p.residencia,30,false)];
+  if(values[4]&&!GTL.areas.includes(values[4])&&values[4]!==String(r[6]))throw Error('Área inválida');
+  sh.getRange(i+2,3,1,9).setValues([values.map(cell_)]);append_(ss.getSheetByName('Auditoria'),[new Date(),id,'Ficha profesional editada']);return true;
+ });
+}
+function adminEditarInscripcion(id,p){
+ return adminBloqueo_(ss=>{
+  const sh=ss.getSheetByName('Inscripciones'),rr=rows_(sh),i=rr.findIndex(r=>r[0]===id);if(i<0)throw Error('Inscripción no encontrada');
+  const r=rr[i];p=p||{};const mode=adminTexto_(p.modalidad,50,false),aporte=adminTexto_(p.aporte,400,false),asistencia=adminTexto_(p.asistencia,30,true);
+  if((mode&&!GTL.modes.includes(mode))||!['Pendiente','Asistió','No asistió'].includes(asistencia))throw Error('Modalidad o asistencia no válidas');
+  if(r[5]==='Confirmada'&&!mode)throw Error('Una plaza confirmada requiere modalidad');
+  if(asistencia!=='Pendiente'&&r[5]!=='Confirmada')throw Error('Solo se puede marcar asistencia en plazas confirmadas');
+  sh.getRange(i+2,4,1,2).setValues([[cell_(mode),cell_(aporte)]]);sh.getRange(i+2,9).setValue(asistencia);append_(ss.getSheetByName('Auditoria'),[new Date(),id,'Modalidad / asistencia editada']);return true;
+ });
+}
+function adminPlanPrueba_(ss,id){
+ const p=rows_(ss.getSheetByName('Profesionales')).find(r=>r[0]===id);
+ if(!p||p[2]!=='PRUEBA TECNICA 502'||String(p[3]).toLowerCase()!==GTL.owner||p[5]!=='PRUEBA - ELIMINAR')throw Error('Solo se admite el registro técnico ficticio identificado por sus tres marcas.');
+ const req=rows_(ss.getSheetByName('Solicitudes')).filter(r=>r[6]===id||String(r[2]).toLowerCase()===GTL.owner);
+ if(!req.length||req.some(r=>{const d=adminJson_(r[7]);return r[6]!==id||d.nombre!=='PRUEBA TECNICA 502'||d.organizacion!=='PRUEBA - ELIMINAR';}))throw Error('Existen solicitudes no identificadas inequívocamente como pruebas; no se borrará nada.');
+ const refs=new Set(req.map(r=>String(r[0]))),ins=rows_(ss.getSheetByName('Inscripciones')).filter(r=>r[1]===id||refs.has(String(r[7])));
+ if(ins.some(r=>r[1]!==id||!refs.has(String(r[7]))||r[5]!=='Pendiente'||r[8]!=='Pendiente'))throw Error('Hay inscripciones no ficticias, confirmadas o con asistencia. Limpieza bloqueada.');
+ if(rows_(ss.getSheetByName('Colaboradores')).some(r=>r[0]===id))throw Error('El registro está vinculado a colaboradores.');
+ const ids=new Set([id,...refs,...ins.map(r=>String(r[0]))]);
+ const targets={Profesionales:r=>r[0]===id,Solicitudes:r=>refs.has(String(r[0])),Inscripciones:r=>ins.some(i=>i[0]===r[0]),Comunicaciones:r=>ids.has(String(r[1])),Auditoria:r=>ids.has(String(r[1]))};
+ const plan={};Object.keys(targets).forEach(name=>{plan[name]=rows_(ss.getSheetByName(name)).map((r,i)=>targets[name](r)?i+2:0).filter(Boolean);});
+ return plan;
+}
+function adminVistaLimpieza(id){return adminBloqueo_(ss=>{const plan=adminPlanPrueba_(ss,id);return Object.fromEntries(Object.entries(plan).map(([k,v])=>[k,v.length]));});}
+function adminLimpiarPrueba(id,confirmacion){
+ return adminBloqueo_(ss=>{
+  if(confirmacion!=='ELIMINAR PRUEBA')throw Error('Confirmación incorrecta');
+  const plan=adminPlanPrueba_(ss,id);
+  ['Comunicaciones','Auditoria','Inscripciones','Solicitudes','Profesionales'].forEach(name=>{const sh=ss.getSheetByName(name);plan[name].sort((a,b)=>b-a).forEach(n=>sh.deleteRow(n));});
+  append_(ss.getSheetByName('Auditoria'),[new Date(),'LIMPIEZA-TECNICA','Eliminación controlada de datos ficticios']);
+  SpreadsheetApp.flush();return Object.fromEntries(Object.entries(plan).map(([k,v])=>[k,v.length]));
+ });
+}
+function adminGuardarInstitucion(p){
+ return adminBloqueo_(ss=>{
+  p=p||{};const id=adminTexto_(p.id,60,false),nombre=adminTexto_(p.nombre,160,true),contacto=adminTexto_(p.contacto,120,false),email=adminTexto_(p.email,160,false),estado=adminTexto_(p.estado,40,true),notas=adminTexto_(p.notas,1000,false);
+  if(!['Identificada','En conversación','Colabora','No activa'].includes(estado)||(email&&!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)))throw Error('Estado o correo inválido');
+  const sh=ss.getSheetByName('Instituciones'),i=rows_(sh).findIndex(r=>r[0]===id),key=id||'ORG-'+Utilities.getUuid(),row=[key,nombre,contacto,email,estado,notas];
+  if(id&&i<0)throw Error('Institución no encontrada');
+  if(i>=0)sh.getRange(i+2,1,1,row.length).setValues([row.map(cell_)]);else append_(sh,row);
+  append_(ss.getSheetByName('Auditoria'),[new Date(),key,'Institución guardada']);return true;
+ });
+}
+function adminGuardarColaborador(p){
+ return adminBloqueo_(ss=>{
+  p=p||{};const pid=adminTexto_(p.pid,60,true),tipo=adminTexto_(p.tipo,80,true),estado=adminTexto_(p.estado,40,true),notas=adminTexto_(p.notas,1000,false);
+  if(!rows_(ss.getSheetByName('Profesionales')).some(r=>r[0]===pid))throw Error('Profesional no encontrado');
+  if(!['Propuesto','En conversación','Activo','No activo'].includes(estado))throw Error('Estado inválido');
+  const sh=ss.getSheetByName('Colaboradores'),i=rows_(sh).findIndex(r=>r[0]===pid&&r[1]===tipo),row=[pid,tipo,estado,notas];
+  if(i>=0)sh.getRange(i+2,1,1,row.length).setValues([row.map(cell_)]);else append_(sh,row);
+  append_(ss.getSheetByName('Auditoria'),[new Date(),pid,'Colaboración guardada']);return true;
+ });
 }
