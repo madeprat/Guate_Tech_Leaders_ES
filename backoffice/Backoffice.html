@@ -94,13 +94,22 @@ function abrirRevision(pid){tab='Inicio';reviewPid=pid;render();}
 function esPrueba(p){return p.nombre==='PRUEBA TECNICA 502'&&p.org==='PRUEBA - ELIMINAR';}
 function envioEstado(i){return data.comm.find(c=>c.ref===i.id&&c.tipo.startsWith('Confirmación')&&['Enviado','En curso','Resultado incierto'].includes(c.estado));}
 function consentimientoIns(i){return data.solicit.some(r=>r.ref===i.ref&&r.pid===i.pid&&r.consentimiento);}
+function estadoComunicacion(key,tipo){return data.comm.find(c=>c.ref===key&&c.tipo===tipo&&['Enviado','En curso','Resultado incierto'].includes(c.estado));}
 function pendientes(p){
  const ins=data.ins.filter(i=>i.pid===p.id),active=ins.filter(i=>!['Cancelada','No admitida'].includes(i.estado)),rs=data.solicit.filter(r=>r.pid===p.id);
  const tasks=[];
  if(p.estado==='Pendiente')tasks.push('Revisar perfil');
- if(['No admitido','Baja'].includes(p.estado))return tasks;
+ if(p.estado==='No admitido'){
+  const st=estadoComunicacion(p.id,'No admisión de perfil');
+  if(!st)tasks.push('Comunicar no admisión');else if(st.estado!=='Enviado')tasks.push('Revisar envío');
+  return tasks;
+ }
+ if(p.estado==='Baja')return tasks;
+ if(ins.some(i=>i.estado==='No admitida'&&!estadoComunicacion(i.id,'No admisión de plaza')))tasks.push('Comunicar no admisión');
+ if(ins.some(i=>i.estado==='No admitida'&&estadoComunicacion(i.id,'No admisión de plaza')?.estado!=='Enviado'&&estadoComunicacion(i.id,'No admisión de plaza')))tasks.push('Revisar envío');
+ if(rs.some(r=>r.proceso==='Procesada'&&r.consentimiento&&!['Enviado','En curso','Resultado incierto'].includes(r.acuse)&&!estadoComunicacion(r.ref,'Acuse de recibo')))tasks.push('Enviar acuse');
  if(active.some(i=>!consentimientoIns(i))||(!active.length&&rs.some(r=>!r.consentimiento)))tasks.push('Acreditar consentimiento');
- if(!active.length)tasks.push('Revisar encuentros solicitados');
+ if(!ins.length)tasks.push('Revisar encuentros solicitados');
  if(active.some(i=>!i.modalidad))tasks.push('Completar modalidad');
  if(active.some(i=>i.estado==='Pendiente'))tasks.push('Decidir participación');
  if(active.some(i=>i.estado==='Confirmada'&&!envioEstado(i)))tasks.push('Enviar confirmación');
@@ -121,15 +130,33 @@ function revision(v,pid){
  const rs=data.solicit.filter(r=>r.pid===pid),ins=data.ins.filter(i=>i.pid===pid);
  v.replaceChildren(button('← Volver a pendientes',()=>{reviewPid='';render();},true),node('h2',p.nombre),node('p',[p.cargo,p.org,p.email].filter(Boolean).join(' · '),'muted'));
  const profile=node('div',undefined,'reviewstep');profile.append(node('h3','1. Revisar perfil'),node('p',p.perfil||'Trayectoria pendiente de completar.'),node('p','Estado: '+p.estado,'muted'));
- const pa=node('div',undefined,'actions');pa.append(button('Editar ficha',()=>editarFicha(v,p),true));if(p.estado==='Pendiente'){pa.append(button('Validar perfil',()=>act('adminPerfil',[p.id,'Validado'],'¿Has revisado la trayectoria y el encaje de este profesional?')),button('No admitir',()=>act('adminPerfil',[p.id,'No admitido'],'¿Marcar el perfil como no admitido? No se enviará correo.'),true));}else if(p.estado==='Validado')pa.append(button('Volver a pendiente',()=>act('adminPerfil',[p.id,'Pendiente']),true));else pa.append(button('Reabrir revisión',()=>act('adminPerfil',[p.id,'Pendiente']),true));profile.append(pa);v.append(profile);
+ const pa=node('div',undefined,'actions');pa.append(button('Editar ficha',()=>editarFicha(v,p),true));if(p.estado==='Pendiente'){pa.append(button('Validar perfil',()=>act('adminPerfil',[p.id,'Validado'],'¿Has revisado la trayectoria y el encaje de este profesional?')),button('No admitir',()=>act('adminPerfil',[p.id,'No admitido'],'¿Marcar el perfil como no admitido? Podrás enviar una respuesta cálida en el paso 4.'),true));}else if(p.estado==='Validado')pa.append(button('Volver a pendiente',()=>act('adminPerfil',[p.id,'Pendiente']),true));else pa.append(button('Reabrir revisión',()=>act('adminPerfil',[p.id,'Pendiente']),true));profile.append(pa);v.append(profile);
  const consent=node('div',undefined,'reviewstep');consent.append(node('h3','2. Comprobar consentimiento'),node('p','Verifica el correo o documento original. No acredites una aceptación que no conste.','muted'));
  if(!rs.length)consent.append(node('p','No hay solicitud vinculada.'));
  rs.forEach(r=>{const c=node('div',undefined,'subtask');c.append(node('b',(r.consentimiento?'Acreditado':'Pendiente')+' · '+r.origen),node('p',r.fecha+' · '+r.ref,'muted'));if(r.evidencia)c.append(node('p',r.evidencia,'muted'));if(!r.consentimiento)c.append(button('Acreditar consentimiento',()=>{const evidence=window.prompt('Indica la evidencia verificada (correo, fecha y referencia). No escribas datos innecesarios.');if(evidence&&window.confirm('¿Has comprobado que la persona aceptó el tratamiento para esta solicitud?'))act('adminAcreditarConsentimiento',[r.ref,evidence]);},true));consent.append(c);});v.append(consent);
  const events=node('div',undefined,'reviewstep');events.append(node('h3','3. Gestionar participación'),node('p','Comprueba los encuentros y la modalidad antes de confirmar. Si no constan, no los inventes.','muted'));
  if(!ins.length)events.append(node('p','No hay encuentros registrados. Si recibes una nueva solicitud documentada, puedes incorporarla desde Alta manual.'));
- ins.forEach(i=>{const c=node('div',undefined,'subtask');c.append(node('b',data.eventos[i.evento]||i.evento),node('p',(i.modalidad||'Modalidad pendiente')+' · '+i.estado,'muted'));const a=node('div',undefined,'actions');a.append(button('Editar modalidad',()=>editarIns(v,i),true));if(i.estado==='Pendiente'&&p.estado==='Validado'&&consentimientoIns(i)&&i.modalidad){a.append(button('Confirmar plaza',()=>act('adminInscripcion',[i.id,'Confirmada'],'¿Confirmar esta plaza? El correo se envía en el siguiente paso.')));}else if(i.estado==='Pendiente'){const reasons=[];if(p.estado!=='Validado')reasons.push('perfil sin validar');if(!consentimientoIns(i))reasons.push('consentimiento pendiente');if(!i.modalidad)reasons.push('modalidad pendiente');c.append(node('p','Para confirmar: '+reasons.join(', '),'muted'));}if(i.estado==='Pendiente'||i.estado==='Lista de espera'){a.append(button('No admitir plaza',()=>act('adminInscripcion',[i.id,'No admitida'],'¿Marcar esta plaza como no admitida? No se enviará correo.'),true));}if(!['Cancelada','No admitida'].includes(i.estado))a.append(button('Cancelar plaza',()=>act('adminInscripcion',[i.id,'Cancelada'],'¿Cancelar la plaza? No se enviará correo.'),true));if(i.estado==='Lista de espera')a.append(button('Reabrir decisión',()=>act('adminInscripcion',[i.id,'Pendiente']),true));c.append(a);events.append(c);});v.append(events);
+ ins.forEach(i=>{const c=node('div',undefined,'subtask');c.append(node('b',data.eventos[i.evento]||i.evento),node('p',(i.modalidad||'Modalidad pendiente')+' · '+i.estado,'muted'));const a=node('div',undefined,'actions');a.append(button('Editar modalidad',()=>editarIns(v,i),true));if(i.estado==='Pendiente'&&p.estado==='Validado'&&consentimientoIns(i)&&i.modalidad){a.append(button('Confirmar plaza',()=>act('adminInscripcion',[i.id,'Confirmada'],'¿Confirmar esta plaza? El correo se envía en el siguiente paso.')));}else if(i.estado==='Pendiente'){const reasons=[];if(p.estado!=='Validado')reasons.push('perfil sin validar');if(!consentimientoIns(i))reasons.push('consentimiento pendiente');if(!i.modalidad)reasons.push('modalidad pendiente');c.append(node('p','Para confirmar: '+reasons.join(', '),'muted'));}if(i.estado==='Pendiente'||i.estado==='Lista de espera'){a.append(button('No admitir plaza',()=>act('adminInscripcion',[i.id,'No admitida'],'¿Marcar esta plaza como no admitida? Podrás comunicar la decisión en el paso 4.'),true));}if(!['Cancelada','No admitida'].includes(i.estado))a.append(button('Cancelar plaza',()=>act('adminInscripcion',[i.id,'Cancelada'],'¿Cancelar la plaza? No se enviará correo.'),true));if(i.estado==='Lista de espera')a.append(button('Reabrir decisión',()=>act('adminInscripcion',[i.id,'Pendiente']),true));c.append(a);events.append(c);});v.append(events);
  const comm=node('div',undefined,'reviewstep');comm.append(node('h3','4. Comunicar la decisión'),node('p','Los correos se envían únicamente cuando pulsas el botón de envío.','muted'));
- const confirmed=ins.filter(i=>i.estado==='Confirmada');if(!confirmed.length)comm.append(node('p','Primero confirma al menos una plaza.','muted'));
+ const confirmed=ins.filter(i=>i.estado==='Confirmada');
+ if(p.estado==='No admitido'){
+  const c=node('div',undefined,'subtask'),st=estadoComunicacion(p.id,'No admisión de perfil');c.append(node('b','Respuesta a la solicitud'));
+  if(st)c.append(node('p',st.estado==='Enviado'?'Respuesta enviada.':'Revisa Comunicaciones: '+st.estado));
+  else if(confirmed.length)c.append(node('p','Resuelve primero las plazas confirmadas.','muted'));
+  else c.append(button('Enviar respuesta de no admisión',()=>act('adminEnviarNoAdmision',[p.id,'perfil'],'¿Enviar a '+p.email+' un agradecimiento y una respuesta clara de no admisión?')));
+  comm.append(c);
+ }else if(p.estado!=='Baja'){
+  rs.forEach(r=>{const c=node('div',undefined,'subtask'),st=estadoComunicacion(r.ref,'Acuse de recibo');c.append(node('b','Acuse de recibo · '+r.ref));
+   if(st||['Enviado','En curso','Resultado incierto'].includes(r.acuse))c.append(node('p','Estado: '+(st?.estado||r.acuse)));
+   else if(r.proceso==='Procesada'&&r.consentimiento)c.append(button('Enviar acuse con Q Chilero kit',()=>act('adminEnviarAcuse',[r.ref],'¿Enviar el acuse a '+p.email+'?'),true));
+   else c.append(node('p','Revisa primero el consentimiento y la solicitud.','muted'));comm.append(c);
+  });
+  ins.filter(i=>i.estado==='No admitida').forEach(i=>{const c=node('div',undefined,'subtask'),st=estadoComunicacion(i.id,'No admisión de plaza');c.append(node('b','Respuesta · '+(data.eventos[i.evento]||i.evento)));
+   if(st)c.append(node('p',st.estado==='Enviado'?'Respuesta enviada.':'Revisa Comunicaciones: '+st.estado));
+   else c.append(button('Enviar respuesta de no admisión',()=>act('adminEnviarNoAdmision',[i.id,'encuentro'],'¿Comunicar a '+p.email+' que no se confirma su participación en este encuentro?'),true));comm.append(c);
+  });
+ }
+ if(!confirmed.length&&p.estado!=='No admitido')comm.append(node('p','Las confirmaciones de plaza aparecerán aquí cuando se aprueben.','muted'));
  confirmed.forEach(i=>{const c=node('div',undefined,'subtask'),sent=envioEstado(i);c.append(node('b',data.eventos[i.evento]||i.evento));if(sent)c.append(node('p',sent.estado==='Enviado'?'Confirmación enviada.':'Revisar el envío en Comunicaciones: '+sent.estado));else if(p.estado==='Validado'&&consentimientoIns(i))c.append(button('Enviar confirmación',()=>act('adminConfirmarCorreo',[i.id],'¿Enviar el correo de confirmación a '+p.email+'?')));else c.append(node('p','Revisa perfil y consentimiento antes de enviar.','muted'));comm.append(c);});v.append(comm);
 }
 
