@@ -40,11 +40,11 @@ function instalarRegistro() {
     }
   });
   const evt = ss.getSheetByName('Encuentros');
-  if (evt.getLastRow()===1) evt.getRange(2,1,3,4).setValues([
+  if (evt.getLastRow()===1) {evt.getRange(2,1,3,1).setNumberFormat('@');evt.getRange(2,1,3,4).setValues([
     ['2027-03','502 Conecta.',new Date('2027-03-18T12:00:00+01:00'),'Abierto'],
     ['2027-06','502 Transforma.',new Date('2027-06-17T12:00:00+02:00'),'Planificado'],
     ['2027-12','502 Trasciende.',new Date('2027-12-16T12:00:00+01:00'),'Planificado']
-  ]).setNumberFormat('dd/mm/yyyy');
+  ]);evt.getRange(2,3,3,1).setNumberFormat('dd/mm/yyyy');}
   const empty = ss.getSheets().filter(sh=>!GTL.sheets[sh.getName()] && sh.getLastRow()===0);
   empty.forEach(sh=>ss.deleteSheet(sh));
   const status=(sheet,col,options)=>ss.getSheetByName(sheet).getRange(2,col,ss.getSheetByName(sheet).getMaxRows()-1,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(options,true).setAllowInvalid(false).build());
@@ -72,8 +72,19 @@ function valid_(p) {
   return d;
 }
 function cell_(v){return typeof v==='string' && /^[\s]*[=+\-@]/.test(v) ? "'"+v : v;}
-function append_(sh,row){const n=sh.getLastRow()+1;sh.getRange(n,1,1,row.length).setValues([row.map(cell_)]);return n;}
-function rows_(sh){return sh.getLastRow()<2?[]:sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues();}
+function append_(sh,row){
+  const n=sh.getLastRow()+1;
+  if(sh.getName()==='Inscripciones')sh.getRange(n,3).setNumberFormat('@');
+  if(sh.getName()==='Encuentros')sh.getRange(n,1).setNumberFormat('@');
+  sh.getRange(n,1,1,row.length).setValues([row.map(cell_)]);return n;
+}
+function rows_(sh){
+  if(sh.getLastRow()<2)return [];
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues();
+  const col=sh.getName()==='Inscripciones'?2:sh.getName()==='Encuentros'?0:-1;
+  if(col>=0)rows.forEach(r=>{const id=eventoId_(r[col]);if(id)r[col]=id;});
+  return rows;
+}
 function hash_(value){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value).map(x=>('0'+((x+256)%256).toString(16)).slice(-2)).join('');}
 function doPost(e) {
   let d;
@@ -108,7 +119,7 @@ function doPost(e) {
       let state='No enviado: cuota o error';
       try{
         if(MailApp.getRemainingDailyQuota()>0){
-          MailApp.sendEmail({to:d.email,subject:'502 Tech 34 · Solicitud recibida · '+d.ref,body:'Hola, '+d.nombre.split(' ')[0]+':\n\nHemos recibido tu solicitud de participación. Tu referencia es '+d.ref+'. La participación se confirmará tras revisar tu perfil.\n\nGuatemala Tech Leaders España\n'+GTL.site,name:'502 Tech 34',replyTo:GTL.owner});
+          MailApp.sendEmail(correoParticipante_('acuse',d.email,d.nombre,d.ref,d.encuentros,d.modalidad));
           state='Enviado';
         }
       }catch(err){}
@@ -143,4 +154,58 @@ function probarAvisoAdministrador(){
   const props=PropertiesService.getScriptProperties(),ss=SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
   if(!props.getProperty('ADMIN_EMAIL'))throw Error('Configura ADMIN_EMAIL en propiedades del script');
   avisarAdmin_(props,ss,ss.getSheetByName('Comunicaciones'),'PRUEBA-ADMIN');
+}
+
+
+/* V1.4 · Identidad visual y fechas fiables en correos. */
+const GTL_FICHAS={
+ '2027-03':{dia:'2027-03-18',titulo:'Que se note el 502.',linea:'502 Conecta.',utc:'20270318T180000Z/20270318T193000Z'},
+ '2027-06':{dia:'2027-06-17',titulo:'Hagamos que suceda.',linea:'502 Transforma.',utc:'20270617T170000Z/20270617T183000Z'},
+ '2027-12':{dia:'2027-12-16',titulo:'Esto apenas empieza.',linea:'502 Trasciende.',utc:'20271216T180000Z/20271216T193000Z'}
+};
+function eventoId_(value){
+ let v=value instanceof Date?Utilities.formatDate(value,'Europe/Madrid','yyyy-MM-dd'):String(value==null?'':value).trim();
+ if(Object.prototype.hasOwnProperty.call(GTL_FICHAS,v))return v;
+ const eu=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ if(eu)v=eu[3]+'-'+eu[2].padStart(2,'0')+'-'+eu[1].padStart(2,'0');
+ const iso=v.match(/^(\d{4}-\d{2})-(\d{2})(?:T.*)?$/);
+ if(iso&&GTL_FICHAS[iso[1]]&&(iso[2]==='01'||v.slice(0,10)===GTL_FICHAS[iso[1]].dia))return iso[1];
+ return '';
+}
+function htmlCorreo_(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function nombreCorreo_(nombre){
+ let n=String(nombre||'').trim().split(/\s+/)[0]||'';
+ if(n&&(n===n.toLowerCase()||n===n.toUpperCase()))n=n.charAt(0).toUpperCase()+n.slice(1).toLowerCase();
+ return n;
+}
+function correoParticipante_(tipo,to,nombre,ref,encuentros,modalidad){
+ const confirmado=tipo==='confirmacion';
+ if(!confirmado&&tipo!=='acuse')throw Error('Tipo de correo inválido');
+ const ids=Array.from(new Set((encuentros||[]).map(eventoId_)));
+ if(!ids.length||ids.some(id=>!id)||(confirmado&&ids.length!==1))throw Error('Encuentro no identificado. Revisa el ID en Inscripciones antes de enviar.');
+ const mode=String(modalidad||'');
+ if(!GTL.modes.includes(mode))throw Error('Modalidad no válida. Revísala antes de enviar.');
+ const nom=nombreCorreo_(nombre),saludo=nom?'¡Qué onda, '+nom+'!':'¡Qué onda!';
+ const title=confirmado?'¡Nos vemos en 502 Tech 34!':'¡Gracias por sumarte!';
+ const intro=confirmado?'Tu participación está confirmada. Nos alegra contar contigo para conectar el talento tecnológico guatemalteco en España.':'Hemos recibido tu solicitud de participación. Revisaremos tu perfil y te escribiremos personalmente para confirmar tu participación.';
+ const modeText=mode==='Según el día'?'Por concretar contigo':mode;
+ const next=confirmado?'Te enviaremos los detalles de la sede o del acceso online antes del encuentro.':'Este mensaje acredita la recepción de tu solicitud; todavía no confirma tu plaza.';
+ const esc=htmlCorreo_;
+ const blocks=ids.map(id=>{
+  const e=GTL_FICHAS[id],url=GTL.site+'encuentro-'+id+'.html';
+  const cal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('502 Tech 34 · '+e.titulo)+'&dates='+e.utc+'&details='+encodeURIComponent(url);
+  return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #d5e0eb;background:#f2f6fb;border-radius:10px;margin:16px 0"><tr><td style="padding:20px"><div style="font-size:12px;letter-spacing:1px;color:#245d96;font-weight:bold">'+esc(e.linea.toUpperCase())+'</div><h2 style="font-size:23px;line-height:1.25;color:#0a2240;margin:8px 0 12px">'+esc(e.titulo)+'</h2><p style="font-size:15px;margin:6px 0"><strong>'+esc(GTL.events[id])+'</strong> · 19:00 h (hora peninsular española)</p><p style="font-size:15px;margin:6px 0">Modalidad: '+esc(modeText)+'</p><p style="margin:18px 0 4px"><a href="'+esc(url)+'" style="display:inline-block;background:#164a8a;color:#fff;text-decoration:none;padding:11px 17px;border-radius:5px;font-weight:bold">Ver encuentro</a></p>'+(confirmado?'<p style="margin:12px 0 0"><a style="color:#164a8a" href="'+esc(cal)+'">Añadir a Google Calendar</a></p>':'')+'</td></tr></table>';
+ }).join('');
+ const textEvents=ids.map(id=>GTL_FICHAS[id].titulo+'\n'+GTL.events[id]+' · 19:00 h (hora peninsular española)\nModalidad: '+modeText+'\n'+GTL.site+'encuentro-'+id+'.html').join('\n\n');
+ const subject=confirmado?'502 Tech 34 · Plaza confirmada · '+GTL.events[ids[0]]:'502 Tech 34 · Solicitud recibida';
+ const body=saludo+'\n\n'+intro+'\n\n'+textEvents+'\n\n'+next+'\n\nReferencia: '+ref+'\n\n¡Un abrazo!\n502 Tech 34\nGuatemala Tech Leaders España\n'+GTL.site;
+ const html='<div lang="es" style="background:#edf2f7;padding:24px 8px;font-family:Arial,Helvetica,sans-serif;color:#233b50;font-size:16px;line-height:1.55"><table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #d5e0eb;border-radius:12px"><tr><td style="background:#0a2240;padding:24px 26px;color:white;border-radius:12px 12px 0 0"><div style="font-size:27px;font-weight:bold;letter-spacing:-.7px">502 <span style="color:#9cc3f0">Tech 34</span></div><div style="font-size:13px;color:#d4e5f7">Guatemala Tech Leaders España</div><div style="font-size:12px;color:#9cc3f0;margin-top:8px">Talento TI made in Guatemala en España</div></td></tr><tr><td style="padding:25px 26px"><div style="font-size:12px;font-weight:bold;letter-spacing:1.3px;color:#245d96">'+(confirmado?'PARTICIPACIÓN CONFIRMADA':'SOLICITUD RECIBIDA')+'</div><h1 style="font-size:29px;line-height:1.18;color:#0a2240;margin:10px 0 22px">'+esc(title)+'</h1><p style="margin:0 0 12px"><strong>'+esc(saludo)+'</strong></p><p style="margin:0 0 18px">'+esc(intro)+'</p>'+blocks+'<p>'+esc(next)+'</p><p>¡Un abrazo!<br><strong>502 Tech 34</strong></p><p style="border-top:1px solid #dce5ed;padding-top:16px;color:#607487;font-size:13px">Referencia: <strong>'+esc(ref)+'</strong></p></td></tr><tr><td style="background:#f2f6fb;padding:18px 26px;font-size:12px;color:#53687d;border-radius:0 0 12px 12px">Guatemala Tech Leaders España · <a href="'+esc(GTL.site)+'" style="color:#164a8a">Nuestra web</a><br>Consultas: <a href="mailto:'+esc(GTL.owner)+'" style="color:#164a8a">'+esc(GTL.owner)+'</a></td></tr></table></div>';
+ return {to:String(to),subject,body,htmlBody:html,name:'502 Tech 34',replyTo:GTL.owner};
+}
+function probarCorreoConfirmacion(){
+ exigirAdmin_();
+ if(MailApp.getRemainingDailyQuota()<1)throw Error('Cuota agotada');
+ const message=correoParticipante_('confirmacion',GTL.owner,'madelaine','PRUEBA-V1.4',['2027-03'],'Según el día');
+ message.subject='[PRUEBA] '+message.subject;
+ MailApp.sendEmail(message);
 }
