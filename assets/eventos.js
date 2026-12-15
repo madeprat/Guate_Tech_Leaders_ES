@@ -19,8 +19,26 @@ const EVENTOS = {
  }
 };
 
-/* Datos de cada encuentro para el kit de difusión y la nota de prensa.
-   Cuando se confirme la sede, rellena "sede" (lugar) y "anfitrion" (institución que la cede). */
-Object.assign(EVENTOS["2027-03"], { orden: "primer",  fecha: "2027-03-18", dia: "18", mes: "marzo",     anio: "2027", sede: "", anfitrion: "" });
-Object.assign(EVENTOS["2027-06"], { orden: "segundo", fecha: "2027-06-17", dia: "17", mes: "junio",     anio: "2027", sede: "", anfitrion: "" });
-Object.assign(EVENTOS["2027-12"], { orden: "tercer",  fecha: "2027-12-16", dia: "16", mes: "diciembre", anio: "2027", sede: "", anfitrion: "" });
+/* Datos de cada encuentro: kit de difusión, nota de prensa y página del encuentro (encuentro-AAAA-MM.html).
+   - sede / anfitrion: rellenar cuando se confirmen.
+   - tema / entrada: el hilo de la conversación de ese encuentro.
+   - lecturas: enlaces recomendados para llegar con contexto. Formato:
+       { titulo: "Título", fuente: "Quién lo publica", url: "https://..." }   */
+Object.assign(EVENTOS["2027-03"], {
+  orden: "primer", fecha: "2027-03-18", dia: "18", mes: "marzo", anio: "2027", sede: "", anfitrion: "",
+  tema: "La inteligencia artificial, en casa y en el trabajo",
+  entrada: "Qué está cambiando de verdad, qué necesitan saber las familias y qué estamos viendo en nuestras organizaciones.",
+  lecturas: []
+});
+Object.assign(EVENTOS["2027-06"], {
+  orden: "segundo", fecha: "2027-06-17", dia: "17", mes: "junio", anio: "2027", sede: "", anfitrion: "",
+  tema: "Fraude digital: cómo ha cambiado",
+  entrada: "Las estafas de hoy ya no se parecen a las de hace cinco años. Qué vemos, cómo nos protegemos y cómo protegemos a los nuestros.",
+  lecturas: []
+});
+Object.assign(EVENTOS["2027-12"], {
+  orden: "tercer", fecha: "2027-12-16", dia: "16", mes: "diciembre", anio: "2027", sede: "", anfitrion: "",
+  tema: "Cuando decide un algoritmo",
+  entrada: "Quién responde, quién supervisa y qué papel nos toca a quienes construimos la tecnología.",
+  lecturas: []
+});
