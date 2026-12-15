@@ -86,7 +86,7 @@
 <label><input type="radio" name="encaje-residencia" value="si" disabled><span><b>Sí, resido en España</b></span></label>
 <label><input type="radio" name="encaje-residencia" value="no" disabled><span><b>No, resido fuera de España</b></span></label>
 </div></fieldset>
-<div id="f-fuera" hidden role="status" style="margin-top:20px"><h3>Estés donde estés, también puedes contribuir.</h3><p>Los encuentros están dirigidos a profesionales que residen en España, pero el propósito de descubrir y visibilizar el talento guatemalteco va mucho más allá.</p><p>Quizá conozcas a alguien que ya resida en España y cuente con trayectoria tecnológica. Hacerle llegar esta iniciativa puede ser el comienzo de algo importante.</p><p>¡Gracias por ayudarnos a conectar ese talento!</p><div class="botones"><a class="btn btn-p" href="./invita.html">Ayuda a descubrir talento</a><a class="btn btn-s" href="./la-iniciativa.html">Conocer la iniciativa</a></div></div>
+<div id="f-fuera" hidden role="status" style="margin-top:20px"><h3>Estés donde estés, también puedes contribuir.</h3><p>Los encuentros están dirigidos a profesionales que residen en España, pero el propósito de descubrir y visibilizar el talento guatemalteco va mucho más allá.</p><p>Quizá conozcas a alguien que ya resida en España y cuente con trayectoria tecnológica. Hacerle llegar esta iniciativa puede ser el comienzo de algo importante.</p><p>¡Gracias por ayudarnos a conectar ese talento!</p><div class="botones"><a class="btn btn-p" href="./colabora.html">Quiero colaborar</a><a class="btn btn-s" href="./invita.html">Ayuda a descubrir talento</a><a class="btn btn-s" href="./la-iniciativa.html">Conocer la iniciativa</a></div></div>
 <noscript><p>Activa JavaScript para continuar. Si resides en España y tienes experiencia tecnológica, también puedes contactar por correo.</p></noscript>
 </div>
 <ol class="progreso" aria-label="Progreso de la solicitud" hidden><li data-num="1" aria-current="step">Tu perfil</li><li data-num="2">Tus encuentros</li></ol>
@@ -167,6 +167,7 @@
 (function(){
 const form=document.getElementById('form-participacion');
 const residencia=form.querySelector('input[name="residencia"]'),radios=Array.from(document.querySelectorAll('input[name="encaje-residencia"]')),fuera=document.getElementById('f-fuera');
+const eventoElegido=new URLSearchParams(location.search).get('e');form.querySelectorAll('input[name="encuentros"]').forEach(c=>{if(c.dataset.ev===eventoElegido)c.checked=true;});
 const caja=form.closest('.form-caja'),progreso=caja.querySelector('.progreso'),pasos=Array.from(form.querySelectorAll('[data-paso]')),eventos=Array.from(form.querySelectorAll('input[name="encuentros"]')),aviso=form.querySelector('.aviso');
 let actual=0;
 function encaja(){return radios.some(r=>r.value==="si"&&r.checked)&&residencia.value==="España";}
