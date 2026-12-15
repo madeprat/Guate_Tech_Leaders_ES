@@ -14,12 +14,13 @@ function adminDatos(){
   const requests=rows_(ss.getSheetByName('Solicitudes'));
   const registrations=rows_(ss.getSheetByName('Inscripciones'));
   const comm=rows_(ss.getSheetByName('Comunicaciones'));
-  const solicit=requests.map(r=>{const d=adminJson_(r[7]);return {ref:String(r[0]),fecha:adminFecha_(r[1]),email:String(r[2]),proceso:String(r[4]),acuse:String(r[5]),pid:String(r[6]),origen:d.canal||'Web',consentimiento:d.consent===GTL.consent||d.consentimiento==='Acreditado',evidencia:String(d.evidencia||''),encuentros:Array.isArray(d.encuentros)?d.encuentros:[],nombre:String(d.nombre||''),cargo:String(d.cargo||''),perfil:String(d.perfil||''),modalidad:String(d.modalidad||'')};});
+  const audit=rows_(ss.getSheetByName('Auditoria'));
+  const solicit=requests.map(r=>{const d=adminJson_(r[7]);return {ref:String(r[0]),fecha:adminFecha_(r[1]),email:String(r[2]),proceso:String(r[4]),acuse:String(r[5]),pid:String(r[6]),origen:d.canal||'Web',consentimiento:adminConsentimiento_(r,audit),evidencia:adminEvidencia_(r,audit),encuentros:Array.isArray(d.encuentros)?d.encuentros:[],nombre:String(d.nombre||''),cargo:String(d.cargo||''),perfil:String(d.perfil||''),modalidad:String(d.modalidad||'')};});
   const prof=people.map(r=>({id:String(r[0]),fecha:adminFecha_(r[1]),nombre:String(r[2]),email:String(r[3]),cargo:String(r[4]),org:String(r[5]),area:String(r[6]),origen:String(r[7]),vinculo:String(r[8]),perfil:String(r[9]),residencia:String(r[10]),estado:String(r[11]),consentimiento:solicit.some(s=>s.pid===String(r[0])&&s.consentimiento)}));
   const ins=registrations.map(r=>({id:String(r[0]),pid:String(r[1]),evento:String(r[2]),modalidad:String(r[3]),aporte:String(r[4]),estado:String(r[5]),fecha:adminFecha_(r[6]),ref:String(r[7]),asistencia:String(r[8])}));
   const instituciones=rows_(ss.getSheetByName('Instituciones')).filter(r=>r[0]).map(r=>({id:String(r[0]),nombre:String(r[1]),contacto:String(r[2]),email:String(r[3]),estado:String(r[4]),notas:String(r[5])}));
   const colaboradores=rows_(ss.getSheetByName('Colaboradores')).filter(r=>r[0]).map(r=>({pid:String(r[0]),tipo:String(r[1]),estado:String(r[2]),notas:String(r[3])}));
-  return {prof,ins,solicit,instituciones,colaboradores,comm:comm.slice(-100).reverse().map(r=>({fecha:adminFecha_(r[0]),ref:String(r[1]),tipo:String(r[2]),estado:String(r[3])})),eventos:GTL.events,areas:GTL.areas,modes:GTL.modes,origins:GTL.origins,links:GTL.links.filter(v=>!v.includes('transición laboral')),config:{admin:PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL')||'',ack:PropertiesService.getScriptProperties().getProperty('SEND_ACK')==='true',cuota:MailApp.getRemainingDailyQuota()},url:ss.getUrl()};
+  return {prof,ins,solicit,instituciones,colaboradores,comm:comm.slice().reverse().map(r=>({fecha:adminFecha_(r[0]),ref:String(r[1]),tipo:String(r[2]),estado:String(r[3])})),eventos:GTL.events,areas:GTL.areas,modes:GTL.modes,origins:GTL.origins,links:GTL.links.filter(v=>!v.includes('transición laboral')),config:{admin:PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL')||'',ack:PropertiesService.getScriptProperties().getProperty('SEND_ACK')==='true',cuota:MailApp.getRemainingDailyQuota()},url:ss.getUrl()};
 }
 function adminImportar(p){
   return adminBloqueo_(ss=>{
@@ -61,7 +62,7 @@ function adminInscripcion(id,estado){
    const sh=ss.getSheetByName('Inscripciones'),rr=rows_(sh),i=rr.findIndex(r=>r[0]===id);if(i<0)throw Error('Inscripción no encontrada');
    if(estado==='Confirmada'){
      const p=rows_(ss.getSheetByName('Profesionales')).find(r=>r[0]===rr[i][1]);
-     const cons=rows_(ss.getSheetByName('Solicitudes')).some(r=>{const d=adminJson_(r[7]);return r[6]===rr[i][1]&&(d.consent===GTL.consent||d.consentimiento==='Acreditado');});
+     const cons=adminConsentimientoIns_(ss,rr[i]);
      if(!p||p[11]!=='Validado'||!cons)throw Error('Antes de confirmar, valida el perfil y acredita el tratamiento de datos.');
      if(!GTL.modes.includes(String(rr[i][3])))throw Error('Completa la modalidad en Sheets antes de confirmar.');
    }
@@ -74,7 +75,7 @@ function adminConfirmarCorreo(id){
    if(!ins||ins[5]!=='Confirmada')throw Error('Confirma primero la inscripción.');
    const p=rows_(ss.getSheetByName('Profesionales')).find(r=>r[0]===ins[1]);
    if(!p||p[11]!=='Validado')throw Error('El perfil no está validado.');
-   const consent=rows_(ss.getSheetByName('Solicitudes')).some(r=>{const d=adminJson_(r[7]);return r[6]===p[0]&&(d.consent===GTL.consent||d.consentimiento==='Acreditado');});
+   const consent=adminConsentimientoIns_(ss,ins);
    if(!consent)throw Error('Falta acreditar el tratamiento de datos.');
    const comm=ss.getSheetByName('Comunicaciones'),tipo='Confirmación de plaza · '+ins[2];
    if(rows_(comm).some(r=>r[1]===id&&r[2]===tipo&&['Enviado','En curso','Resultado incierto'].includes(r[3])))throw Error('Ya existe un intento de envío. Revisa Comunicaciones antes de repetir.');
@@ -157,5 +158,33 @@ function adminGuardarColaborador(p){
   const sh=ss.getSheetByName('Colaboradores'),i=rows_(sh).findIndex(r=>r[0]===pid&&r[1]===tipo),row=[pid,tipo,estado,notas];
   if(i>=0)sh.getRange(i+2,1,1,row.length).setValues([row.map(cell_)]);else append_(sh,row);
   append_(ss.getSheetByName('Auditoria'),[new Date(),pid,'Colaboración guardada']);return true;
+ });
+}
+
+/* V1.3: acreditar una solicitud sin modificar su contenido original ni su huella. */
+const GTL_EVIDENCIA='Consentimiento acreditado · ';
+function adminEvidencia_(r,audit){
+ const d=adminJson_(r[7]);
+ const rec=audit.slice().reverse().find(a=>String(a[1])===String(r[0])&&String(a[2]).startsWith(GTL_EVIDENCIA));
+ return rec?String(rec[2]).slice(GTL_EVIDENCIA.length):String(d.evidencia||'');
+}
+function adminConsentimiento_(r,audit){
+ const d=adminJson_(r[7]);
+ return !!(d.consent===GTL.consent||(d.consentimiento==='Acreditado'&&!!String(d.evidencia||'').trim())||audit.some(a=>String(a[1])===String(r[0])&&String(a[2]).startsWith(GTL_EVIDENCIA)&&String(a[2]).slice(GTL_EVIDENCIA.length).trim()));
+}
+function adminConsentimientoIns_(ss,ins){
+ const req=rows_(ss.getSheetByName('Solicitudes')).find(r=>String(r[0])===String(ins[7])&&String(r[6])===String(ins[1]));
+ return !!req&&adminConsentimiento_(req,rows_(ss.getSheetByName('Auditoria')));
+}
+function adminAcreditarConsentimiento(ref,evidencia){
+ return adminBloqueo_(ss=>{
+  const r=rows_(ss.getSheetByName('Solicitudes')).find(r=>String(r[0])===String(ref));
+  if(!r)throw Error('Solicitud no encontrada');
+  const ev=adminTexto_(evidencia,500,true);
+  if(ev.length<12)throw Error('Indica una evidencia concreta: fecha y referencia del correo o documento.');
+  const audit=ss.getSheetByName('Auditoria');
+  if(adminConsentimiento_(r,rows_(audit)))throw Error('El consentimiento ya está acreditado.');
+  append_(audit,[new Date(),String(ref),GTL_EVIDENCIA+ev]);
+  return true;
  });
 }
