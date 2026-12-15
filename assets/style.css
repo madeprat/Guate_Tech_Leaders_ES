@@ -514,3 +514,27 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 @media (max-width:900px){.ciclo{grid-template-columns:1fr}}
 .firma-inst{text-align:center;margin:30px 0 4px;color:var(--tinta)}
 .sellos{text-align:center;font-size:14px;color:var(--suave);margin:0}
+/* =================== la iniciativa =================== */
+.iconos{display:grid;grid-template-columns:1fr 1fr;gap:40px 56px;max-width:980px}
+@media (max-width:720px){.iconos{grid-template-columns:1fr;gap:30px}}
+.iconos svg{width:30px;height:30px;color:var(--azul);margin-bottom:12px}
+.iconos h3{font-size:24px;letter-spacing:-.02em;margin-bottom:6px}
+.iconos p{color:var(--suave);margin:0;font-size:17px}
+.adn{list-style:none;padding:0;margin:0;display:grid;gap:26px}
+.adn li{display:flex;gap:18px;align-items:flex-start}
+.adn svg{width:28px;height:28px;color:#9cc3f0;flex:none;margin-top:2px}
+.adn b{display:block;color:#fff;font-size:21px;letter-spacing:-.015em}
+.adn span{color:#b7cbe4}
+.cita-ini{margin:26px 0 18px;font-size:clamp(20px,2.4vw,26px);font-style:italic;color:var(--tinta);line-height:1.4}
+.firma-ini b{display:block;color:var(--tinta);font-size:18px}
+.firma-ini span{color:var(--suave);font-size:15px}
+.desplegables{border-top:1px solid var(--linea);margin-top:30px}
+.desplegables > details,.desplegables > .desp-enlace{display:block;border-bottom:1px solid var(--linea)}
+.desplegables > details > summary,.desp-enlace{cursor:pointer;list-style:none;padding:18px 36px 18px 0;font-weight:650;color:var(--azul);font-size:17px;text-decoration:none;position:relative}
+.desplegables > details > summary::-webkit-details-marker{display:none}
+.desplegables > details > summary::after{content:"+";position:absolute;right:4px;top:14px;font-size:22px;font-weight:400}
+.desplegables > details[open] > summary::after{content:"−"}
+.desp-enlace::after{content:"→";position:absolute;right:4px;top:18px}
+.desplegables .persona{padding:6px 0 28px}
+.desplegables .faq{padding:0 0 22px}
+.final.sec-gris{background:var(--fondo)}
