@@ -116,14 +116,17 @@ function doPost(e) {
     req.getRange(n,5).setValue('Procesada');
     SpreadsheetApp.flush();
     if(props.getProperty('SEND_ACK')==='true'){
-      let state='No enviado: cuota o error';
+      let state='No enviado: cuota o error', logRow=0;
       try{
         if(MailApp.getRemainingDailyQuota()>0){
-          MailApp.sendEmail(correoParticipante_('acuse',d.email,d.nombre,d.ref,d.encuentros,d.modalidad));
-          state='Enviado';
+          const message=correoParticipante_('acuse',d.email,d.nombre,d.ref,d.encuentros,d.modalidad);
+          logRow=append_(comm,[now,d.ref,'Acuse de recibo','En curso']);req.getRange(n,6).setValue('En curso');SpreadsheetApp.flush();
+          try{MailApp.sendEmail(message);state='Enviado';}
+          catch(err){state='Resultado incierto';}
         }
-      }catch(err){}
-      req.getRange(n,6).setValue(state);append_(comm,[now,d.ref,'Acuse de recibo',state]);
+      }catch(err){if(logRow)state='Resultado incierto';}
+      if(logRow)comm.getRange(logRow,4).setValue(state);else append_(comm,[now,d.ref,'Acuse de recibo',state]);
+      req.getRange(n,6).setValue(state);
     }else req.getRange(n,6).setValue('Desactivado');
     // Aviso independiente del acuse. La dirección se configura en privado.
     // El aviso nunca contiene datos personales del participante.
