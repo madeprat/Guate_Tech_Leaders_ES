@@ -134,14 +134,14 @@ function confirmar(form, datos, porCorreo) {
         : 'Te escribiré personalmente en los próximos días para confirmar tu plaza y la modalidad. La fecha exacta la conocerás antes de que se publique.'}</p>
       <p style="margin:0;font-size:14.5px;color:var(--suave)">Guarda la referencia: la usaremos en todas las comunicaciones de la primera mesa.</p>
     </div>`;
-  } else if (tipo === 'institucion') {
+  } else if (tipo === 'institucion' || tipo === 'colaborador') {
     const nombre = (datos.nombre || '').split(' ')[0];
     html = `<div class="recibido" role="status" tabindex="-1">
       <p class="antetitulo">${porCorreo ? 'Casi listo' : 'Recibido'}</p>
       <h3>${nombre ? 'Gracias, ' + escapar(nombre) + '.' : 'Gracias.'}</h3>
       <p>${porCorreo
         ? 'Se ha abierto tu correo con la propuesta escrita: envíalo para completarla. Si no se ha abierto, escribe a <a href="mailto:' + CONFIG.email + '">' + CONFIG.email + '</a>.'
-        : 'Gracias por vuestra propuesta. Nos pondremos en contacto para concretar juntos la colaboración.'}</p>
+        : (tipo==='institucion'?'Nos pondremos en contacto para concertar una primera conversación.':'¡Gracias por querer sumar! Te escribiremos para concretar cómo colaborar.')}</p>
       <p style="font-size:14px;color:var(--suave)">Referencia: <b>${escapar(datos.referencia||'')}</b></p>
       <p style="margin:0">Mientras tanto, el material para difundir ya está listo.</p>
       <div class="botones" style="justify-content:center;margin:18px 0 0"><a class="btn btn-p" href="./kit.html">Explorar Q Chilero kit</a></div>
@@ -155,7 +155,7 @@ function confirmar(form, datos, porCorreo) {
         : 'Lo leo personalmente y te respondo en los próximos días.'}</p>
     </div>`;
   }
-  if(tipo==='institucion'&&porCorreo){const old=caja.querySelector('.recibido');if(old)old.remove();caja.insertAdjacentHTML('beforeend',html);caja.querySelector('.recibido').focus();return;}
+  if(['institucion','colaborador'].includes(tipo)&&porCorreo){const old=caja.querySelector('.recibido');if(old)old.remove();caja.insertAdjacentHTML('beforeend',html);caja.querySelector('.recibido').focus();return;}
   caja.innerHTML = html;
   const r = caja.querySelector('.recibido');
   if (r) r.focus();
@@ -164,7 +164,7 @@ function confirmar(form, datos, porCorreo) {
 document.querySelectorAll('form[data-tipo]').forEach(form => {
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (['prerreserva','inscripcion','institucion'].includes(form.dataset.tipo)) {
+    if (['prerreserva','inscripcion','institucion','colaborador'].includes(form.dataset.tipo)) {
       const marcados = form.querySelectorAll('input[name=encuentros]');
       if (marcados.length && !form.querySelector('input[name=encuentros]:checked')) {
         avisar('Elige al menos un encuentro.', form.parentElement);
@@ -177,7 +177,7 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
         campo.type = 'hidden'; campo.name = 'referencia';
         form.appendChild(campo);
       }
-      if (!campo.value) campo.value = form.dataset.tipo === 'institucion' ? referencia().replace('GTL-27-','INST-') : referencia();
+      if (!campo.value) campo.value = form.dataset.tipo === 'institucion' ? referencia().replace('GTL-27-','INST-') : form.dataset.tipo==='colaborador'?referencia().replace('GTL-27-','COL-'):referencia();
     }
     const fd = new FormData(form);
     const datos = Object.fromEntries(fd.entries());
@@ -186,21 +186,30 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
       form.querySelector('input[name=formas]').focus();
       return;
     }
-    ['encuentros', 'formas'].forEach(k => { if (fd.getAll(k).length) datos[k] = fd.getAll(k).join(', '); });
+    if(form.dataset.tipo==='colaborador'&&!form.querySelector('input[name=misiones]:checked')){
+      avisar('Elige al menos una forma de colaborar.',form.parentElement);form.querySelector('input[name=misiones]').focus();return;
+    }
+    if(form.dataset.tipo==='colaborador'&&fd.getAll('misiones').includes('Acogida y logística en Madrid')&&String(datos.pais||'').trim().toLowerCase()!=='españa'){
+      avisar('La acogida y logística requiere estar en España. Elige otra misión remota o indícanoslo por correo si viajarás a Madrid.',form.parentElement);return;
+    }
+    ['encuentros', 'formas','misiones'].forEach(k => { if (fd.getAll(k).length) datos[k] = fd.getAll(k).join(', '); });
     if (form.dataset.tipo === 'inscripcion' && datos.consent) {
       datos.consent = 'Acepto el tratamiento de mis datos para valorar mi solicitud, contactarme y gestionar mi participación en los encuentros.';
       fd.set('consent', datos.consent);
     } else if (form.dataset.tipo === 'institucion' && datos.consent) {
       datos.consent = 'Acepto que estos datos se usen solo para hablar de la colaboración.';
       fd.set('consent',datos.consent);
+    } else if(form.dataset.tipo==='colaborador'&&datos.consent){
+      datos.consent='Acepto el tratamiento de mis datos para valorar y coordinar mi colaboración.';fd.set('consent',datos.consent);
     } else {
       delete datos.consent;
     }
+    if(['institucion','colaborador'].includes(form.dataset.tipo)&&datos.principios){datos.principios='V1.0: Sin captación comercial, académica o de talento; confidencialidad y privacidad; independencia, sin agenda política ni exclusividad institucional.';fd.set('principios',datos.principios);}
     const asunto = (form.dataset.asunto || 'Contacto') + (datos.referencia ? ' · ' + datos.referencia : '');
 
     // Registro de participación: POST simple para evitar preflight CORS.
     // No declarar éxito sin confirmación JSON del servidor.
-    if (['inscripcion','institucion'].includes(form.dataset.tipo) && CONFIG.registroGoogleActivo && CONFIG.registroGoogle) {
+    if (['inscripcion','institucion','colaborador'].includes(form.dataset.tipo) && CONFIG.registroGoogleActivo && CONFIG.registroGoogle) {
       const btn = form.querySelector('button[type=submit]');
       if (btn.disabled) return;
       const original = btn.textContent;
@@ -208,12 +217,12 @@ document.querySelectorAll('form[data-tipo]').forEach(form => {
       const params = new URLSearchParams(Object.entries(datos));
       params.set('tipo', form.dataset.tipo);
       try {
-        if(form.dataset.tipo === 'institucion') {
+        if(['institucion','colaborador'].includes(form.dataset.tipo)) {
           const health=await fetch(CONFIG.registroGoogle,{credentials:'omit',cache:'no-store'});
           if(!health.ok)throw Error('HTTP');
           const caps=await health.json();
           if(caps.service!=='502tech34-registro')throw Error('Servicio desconocido');
-          if(caps.instituciones!==true){
+          if(caps.ecosistema!==true){
             // La versión anterior no recibe instituciones. Mantener el mecanismo de correo hasta el despliegue.
             const cuerpo=Object.entries(datos).filter(([,v])=>String(v).trim()).map(([k,v])=>`${ETIQUETAS[k]||k}: ${v}`).join('\n');
             window.location.href=`mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
