@@ -16,9 +16,9 @@ def campo(bloque, k):
 
 for m in re.finditer(r'Object\.assign\(EVENTOS\["(\d{4}-\d{2})"\],\s*\{(.*?)\}\);', ev, re.S):
     id_, b = m.group(1), m.group(2)
-    d = {k: campo(b, k) for k in ['orden', 'dia', 'mes', 'anio', 'tema', 'entrada']}
+    d = {k: campo(b, k) for k in ['orden', 'dia', 'mes', 'anio', 'lema', 'entrada']}
     ante = f"{d['orden'].capitalize()} encuentro · {d['dia']} de {d['mes']} de {d['anio']}"
-    titulo = f"{d['tema']} · {ante} · Guatemala Tech Leaders España"
+    titulo = f"{d['lema'].rstrip('.')} · {ante} · Guatemala Tech Leaders España"
     desc = f"{d['entrada']} {d['dia']} de {d['mes']} de {d['anio']}, 19:00, en Madrid y online."
     url = f"https://502tech34.prat-cas.com/encuentro-{id_}.html"
     h = cab
@@ -30,7 +30,7 @@ for m in re.finditer(r'Object\.assign\(EVENTOS\["(\d{4}-\d{2})"\],\s*\{(.*?)\}\)
     h = re.sub(r'(property="og:url" content=")[^"]*', lambda x: x.group(1) + url, h)
     h = h.replace('<a href="./instituciones.html" aria-current="page">Instituciones</a>', '<a href="./instituciones.html">Instituciones</a>')
     cuerpo = (plantilla.replace('__ID__', id_).replace('__ANTE__', html.escape(ante))
-              .replace('__TEMA__', html.escape(d['tema'])).replace('__ENTRADA__', html.escape(d['entrada'])))
+              .replace('__TEMA__', html.escape(d['lema'])).replace('__ENTRADA__', html.escape(d['entrada'])))
     p = pie.replace('<script src="./assets/site.js" defer></script>',
                     '<script src="./assets/site.js" defer></script>\n<script src="./assets/encuentro.js" defer></script>')
     (raiz / f'encuentro-{id_}.html').write_text(h + cuerpo + p, encoding='utf-8')

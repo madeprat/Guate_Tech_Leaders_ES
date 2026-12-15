@@ -15,7 +15,7 @@ Las primeras líneas de `assets/site.js` contienen el correo de contacto, el Lin
 - `la-iniciativa.html`, `posicion.html`: qué es y por qué hace falta.
 - `instituciones.html`: cómo sumarse como institución (la oportunidad, el ecosistema, tres formas de colaborar —conectar, colaborar, acoger—, el primer ciclo 2027 y formulario).
 - `assets/docs/terminos-colaboracion.pdf`: términos de colaboración descargables (principios, formas, qué recibe la institución, cómo se trabaja y ficha de colaboración). Se genera desde `docs-src/terminos-colaboracion.html` con `python3 docs-src/generar-pdf.py`.
-- `encuentro-2027-03.html`, `encuentro-2027-06.html`, `encuentro-2027-12.html`: página de cada encuentro (tema, fecha, qué puedes hacer, recursos, lecturas, instituciones que lo acompañan y los otros encuentros). Se rellenan solas con `assets/eventos.js`; tras cambiar un tema o una entrada, ejecutar `python3 docs-src/generar-encuentros.py` para actualizar el título y la vista previa al compartir. La plantilla está en `docs-src/plantilla-encuentro.html`.
+- `encuentro-2027-03.html`, `encuentro-2027-06.html`, `encuentro-2027-12.html`: página de cada encuentro (lema, fecha, qué puedes hacer, recursos, lecturas, instituciones que lo acompañan y los otros encuentros). Se rellenan solas con `assets/eventos.js`; tras cambiar un lema o una entrada, ejecutar `python3 docs-src/generar-encuentros.py` para actualizar el título y la vista previa al compartir. La plantilla está en `docs-src/plantilla-encuentro.html`.
 - `kit.html`: kit de difusión. Genera en el navegador los textos (LinkedIn, WhatsApp, correo, crónica, notas de prensa) y las imágenes (1200 × 627, 1080 × 1080, 1080 × 1920) de cada encuentro, antes y después. Admite `?e=2027-03` para elegir encuentro y `?m=despues` para abrir la parte posterior.
 - `legal.html`: aviso legal y privacidad (incluye fotografías e instituciones).
 - `participar.html`, `prerreserva.html` y `la-mesa.html`: solo redirigen a las páginas actuales.
@@ -30,7 +30,7 @@ Las primeras líneas de `assets/site.js` contienen el correo de contacto, el Lin
 
 **Confirmar la sede o el anfitrión de un encuentro.** En `assets/eventos.js`, rellenar `sede` (por ejemplo, `"la sede de la institución en Madrid"`) y `anfitrion` (nombre de la institución) en la línea del encuentro. El kit y las notas de prensa se actualizan solos. Revisar también el texto «sede por confirmar» de los enlaces de calendario y los `.ics`.
 
-**Cambiar el tema o añadir lecturas a un encuentro.** En `assets/eventos.js`, editar `tema`, `entrada` o `lecturas` del encuentro. Si cambia el tema, actualizarlo también en las tarjetas de `index.html` y ejecutar `python3 docs-src/generar-encuentros.py`.
+**Cambiar el lema o añadir lecturas a un encuentro.** En `assets/eventos.js`, editar `lema`, `entrada` o `lecturas` del encuentro. Si cambia el lema, actualizarlo también en las tarjetas de `index.html` y ejecutar `python3 docs-src/generar-encuentros.py`.
 
 **Añadir una institución que acompaña.** Con su visto bueno por escrito: subir el logo a `assets/img/aliados/` y añadir una línea en `assets/aliados.js`. Aparece sola en la portada y en `instituciones.html`. Con `encuentros: ["2027-03"]` aparece también en la página de ese encuentro. Para retirarla, borrar la línea.
 

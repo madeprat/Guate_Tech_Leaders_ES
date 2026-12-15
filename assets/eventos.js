@@ -21,24 +21,24 @@ const EVENTOS = {
 
 /* Datos de cada encuentro: kit de difusión, nota de prensa y página del encuentro (encuentro-AAAA-MM.html).
    - sede / anfitrion: rellenar cuando se confirmen.
-   - tema / entrada: el hilo de la conversación de ese encuentro.
+   - lema / entrada: el lema de la jornada y una frase que lo acompaña.
    - lecturas: enlaces recomendados para llegar con contexto. Formato:
        { titulo: "Título", fuente: "Quién lo publica", url: "https://..." }   */
 Object.assign(EVENTOS["2027-03"], {
   orden: "primer", fecha: "2027-03-18", dia: "18", mes: "marzo", anio: "2027", sede: "", anfitrion: "",
-  tema: "La inteligencia artificial, en casa y en el trabajo",
-  entrada: "Qué está cambiando de verdad, qué necesitan saber las familias y qué estamos viendo en nuestras organizaciones.",
+  lema: "Todo empieza en cero.",
+  entrada: "El primer encuentro. Los mayas ya usaban el cero siglos antes que Europa. Nosotros empezamos aquí.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-06"], {
   orden: "segundo", fecha: "2027-06-17", dia: "17", mes: "junio", anio: "2027", sede: "", anfitrion: "",
-  tema: "Fraude digital: cómo ha cambiado",
-  entrada: "Las estafas de hoy ya no se parecen a las de hace cinco años. Qué vemos, cómo nos protegemos y cómo protegemos a los nuestros.",
+  lema: "Raíces que conectan.",
+  entrada: "Venimos de lugares y trayectorias distintas. Nos une el mismo origen.",
   lecturas: []
 });
 Object.assign(EVENTOS["2027-12"], {
   orden: "tercer", fecha: "2027-12-16", dia: "16", mes: "diciembre", anio: "2027", sede: "", anfitrion: "",
-  tema: "Cuando decide un algoritmo",
-  entrada: "Quién responde, quién supervisa y qué papel nos toca a quienes construimos la tecnología.",
+  lema: "Se cierra el primer ciclo.",
+  entrada: "Como en los calendarios mayas, un ciclo se completa y otro empieza.",
   lecturas: []
 });

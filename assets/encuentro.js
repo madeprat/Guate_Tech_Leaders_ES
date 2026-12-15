@@ -12,7 +12,7 @@
   const url = `${SITIO}encuentro-${id}.html`;
 
   $('[data-e=ante]').textContent = `${cap(e.orden)} encuentro · ${e.dia} de ${e.mes} de ${e.anio}`;
-  $('[data-e=tema]').textContent = e.tema;
+  $('[data-e=lema]').textContent = e.lema;
   $('[data-e=entrada]').textContent = e.entrada;
   $('[data-e=cuando]').textContent = `${cap(semana)} ${e.dia} de ${e.mes} · 19:00 · ${lugar} y online`;
   $('[data-e=apuntate]').href = `./apuntate.html?e=${id}`;
@@ -21,7 +21,7 @@
   const ics = $('[data-e=ics]'); if (ics) ics.href = e.i;
 
   /* Compartir este encuentro */
-  const txt = `${cap(e.orden)} encuentro de Guatemala Tech Leaders España: «${e.tema}». ${cap(semana)} ${e.dia} de ${e.mes}, 19:00, ${lugar} y online. Me he acordado de ti:`;
+  const txt = `${cap(e.orden)} encuentro de Guatemala Tech Leaders España: «${e.lema.replace(/\.$/, '')}». ${cap(semana)} ${e.dia} de ${e.mes}, 19:00, ${lugar} y online. Me he acordado de ti:`;
   main.querySelectorAll('[data-comp]').forEach(b => b.addEventListener('click', async () => {
     const t = b.dataset.comp;
     if (t === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url), '_blank', 'noopener');
@@ -57,6 +57,6 @@
   /* Otros encuentros */
   $('[data-e=otros]').innerHTML = Object.keys(EVENTOS).filter(k => k !== id).map(k => {
     const o = EVENTOS[k];
-    return `<a class="otro" href="./encuentro-${k}.html"><span class="eti">${cap(o.orden)} encuentro · ${o.dia} de ${o.mes}</span><b>${esc(o.tema)}</b></a>`;
+    return `<a class="otro" href="./encuentro-${k}.html"><span class="eti">${cap(o.orden)} encuentro · ${o.dia} de ${o.mes}</span><b>${esc(o.lema)}</b></a>`;
   }).join('');
 })();
