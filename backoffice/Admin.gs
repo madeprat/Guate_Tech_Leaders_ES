@@ -22,7 +22,7 @@ function adminDatos(){
   const colaboradores=rows_(ss.getSheetByName('Colaboradores')).filter(r=>r[0]).map(r=>({pid:String(r[0]),tipo:String(r[1]),estado:String(r[2]),notas:String(r[3])}));
   const instReady=!!ss.getSheetByName('SolicitudesInstitucionales')&&!!ss.getSheetByName('FichasColaboracion');
   const propuestas=instReady?rows_(ss.getSheetByName('SolicitudesInstitucionales')).map(r=>({ref:String(r[0]),fecha:adminFecha_(r[1]),organizacion:String(r[2]),contacto:String(r[3]),cargo:String(r[4]),email:String(r[5]),formas:String(r[6]),mensaje:String(r[7]),consent:String(r[8]),estado:String(r[10]),orgId:String(r[11]),acuse:String(r[12]),web:String(r[13]||''),principios:String(r[14]||''),proxima:String(r[15]||''),fechaProxima:r[16] instanceof Date?Utilities.formatDate(r[16],'Europe/Madrid','yyyy-MM-dd'):String(r[16]||'')})):[];
-  const fichas=instReady?rows_(ss.getSheetByName('FichasColaboracion')).map(r=>{const keys=['id','orgId','contacto','cargo','email','formas','encuentros','sede','logo','evidenciaLogo','aportaInstitucion','aportaIniciativa','conformidadInstitucion','fechaInstitucion','conformidadIniciativa','fechaIniciativa','evidenciaAcuerdo','estado','proxima','fechaProxima','actualizacion'];return Object.fromEntries(keys.map((k,i)=>[k,[13,15,19].includes(i)&&r[i] instanceof Date?Utilities.formatDate(r[i],'Europe/Madrid','yyyy-MM-dd'):i===20?adminFecha_(r[i]):String(r[i]||'')]));}):[];
+  const fichas=instReady?rows_(ss.getSheetByName('FichasColaboracion')).map(r=>{const keys=['id','orgId','contacto','cargo','email','formas','encuentros','sede','logo','evidenciaLogo','aportaInstitucion','aportaIniciativa','conformidadInstitucion','fechaInstitucion','conformidadIniciativa','fechaIniciativa','evidenciaAcuerdo','estado','proxima','fechaProxima','actualizacion','evidenciaPrincipios'];return Object.fromEntries(keys.map((k,i)=>[k,[13,15,19].includes(i)&&r[i] instanceof Date?Utilities.formatDate(r[i],'Europe/Madrid','yyyy-MM-dd'):i===20?adminFecha_(r[i]):String(r[i]||'')]));}):[];
   const colReady=!!ss.getSheetByName('SolicitudesColaboradores');
   const propuestasCol=colReady?rows_(ss.getSheetByName('SolicitudesColaboradores')).map(r=>({ref:String(r[0]),fecha:adminFecha_(r[1]),nombre:String(r[2]),email:String(r[3]),pais:String(r[4]),perfil:String(r[5]),misiones:String(r[6]),encuentro:eventoId_(r[7])||String(r[7]),aporte:String(r[8]),consent:String(r[9]),principios:String(r[10]),estado:String(r[12]),proxima:String(r[13]),fechaProxima:r[14] instanceof Date?Utilities.formatDate(r[14],'Europe/Madrid','yyyy-MM-dd'):String(r[14]||''),acuse:String(r[15]),pid:String(r[16]||'')})):[];
   const retReady=!!ss.getSheetByName('SolicitudesRecurrentes');
@@ -280,7 +280,9 @@ function adminGuardarFichaColaboracion(p){
   if(['Acordada','En ejecución','Finalizada'].includes(estado)&&(!aportaI||!aportaG||!ci||!fi||!cg||!fg||!ev||(formas.includes('Acoger un encuentro')&&(!sede||enc.includes('General')))))throw Error('Para acordar la ficha, completa aportaciones, conformidades, evidencia y, si acoge, encuentro y sede.');
   const sh=ss.getSheetByName('FichasColaboracion'),all=rows_(sh),i=all.findIndex(r=>r[0]===id),key=id||'COL-'+Utilities.getUuid();
   if(id&&(i<0||all[i][1]!==orgId))throw Error('Ficha no encontrada o institución modificada.');
-  const row=[key,orgId,contacto,cargo,email,[...new Set(formas)].join(', '),[...new Set(enc)].join(', '),sede,logo,evLogo,aportaI,aportaG,ci,fi,cg,fg,ev,estado,proxima,fp,new Date()];
+  const evidenciaPrincipios=f('evidenciaPrincipios',500,false);
+  if(['Acordada','En ejecución','Finalizada'].includes(estado)&&!evidenciaPrincipios)throw Error('Documenta la aceptación expresa de los principios antes de acordar.');
+  const row=[key,orgId,contacto,cargo,email,[...new Set(formas)].join(', '),[...new Set(enc)].join(', '),sede,logo,evLogo,aportaI,aportaG,ci,fi,cg,fg,ev,estado,proxima,fp,new Date(),evidenciaPrincipios];
   const n=i<0?sh.getLastRow()+1:i+2;
   [7,14,16,20].forEach(c=>sh.getRange(n,c).setNumberFormat('@'));
   sh.getRange(n,1,1,row.length).setValues([row.map(cell_)]);append_(ss.getSheetByName('Auditoria'),[new Date(),key,'Ficha de colaboración · '+estado]);return {id:key};
@@ -331,7 +333,7 @@ function adminProcesarRetorno(ref,pid,evidencia){
   const req=ss.getSheetByName('Solicitudes'),ins=ss.getSheetByName('Inscripciones'),audit=ss.getSheetByName('Auditoria'),existing=rows_(req).find(x=>x[0]===ref);
   if(existing&&existing[6]!==pid)throw Error('Referencia en conflicto');
   const payload=JSON.stringify({ref,nombre:p[2],email:r[2],cargo:p[4],perfil:p[9],modalidad:r[4],encuentros:events,consent:r[5],canal:'Solicitud recurrente',evidencia:ev});
-  let n;if(!existing)n=append_(req,[ref,r[1],r[2],hash_(payload),'Recibida','No enviado',pid,payload]);else n=rows_(req).findIndex(x=>x[0]===ref)+2;
+  let n;if(!existing)n=append_(req,[ref,r[1],r[2],hash_(payload),'Recibida',String(r[10]||'No enviado'),pid,payload]);else n=rows_(req).findIndex(x=>x[0]===ref)+2;
   const old=rows_(ins);events.forEach(id=>{if(!old.some(x=>x[1]===pid&&x[2]===id))append_(ins,['INS-'+Utilities.getUuid(),pid,id,r[4],'','Pendiente',r[1],ref,'Pendiente']);});
   req.getRange(n,5).setValue('Procesada');sh.getRange(i+2,8,1,3).setValues([['Procesada',cell_(ev),pid]]);append_(audit,[new Date(),ref,'Solicitud recurrente verificada y vinculada']);return true;
  });
