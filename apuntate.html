@@ -77,7 +77,7 @@
 </div></section>
 <section class="sec sec-gris" id="solicitud" aria-labelledby="solicitud-titulo" style="scroll-margin-top:90px"><div class="wrap" style="max-width:820px">
 <div class="intro-sec" style="margin-bottom:24px"><span class="antetitulo">Comprueba tu encaje · Dos pasos · Sin cuotas</span><h2 class="grande" id="solicitud-titulo">Queremos conocerte.</h2><p>Los encuentros están dirigidos a profesionales de origen guatemalteco que residen actualmente en España y cuentan con experiencia en tecnología. Revisamos personalmente cada solicitud para confirmar la participación.</p></div>
-<div class="form-caja">
+<details style="margin-bottom:24px"><summary class="btn btn-s">Ya he sido admitido en 502 Tech 34</summary><div class="form-caja retorno-caja"><form class="form" data-tipo="retorno" data-asunto="Solicitud de participación · Perfil ya validado"><div class="ancho"><label for="r-email">Tu correo habitual *</label><input id="r-email" name="email" type="email" required maxlength="160"></div><fieldset class="ancho"><legend>¿A qué encuentros te gustaría asistir? *</legend><div class="check"><label><input type="checkbox" name="encuentros" value="18 de marzo de 2027" data-ret="2027-03">18 de marzo</label><label><input type="checkbox" name="encuentros" value="17 de junio de 2027" data-ret="2027-06">17 de junio</label><label><input type="checkbox" name="encuentros" value="16 de diciembre de 2027" data-ret="2027-12">16 de diciembre</label></div></fieldset><div class="ancho"><label for="r-mode">Modalidad *</label><select id="r-mode" name="modalidad" required><option>Según el día</option><option>Presencial en Madrid</option><option>Online</option></select></div><div class="ancho"><label class="consent"><input type="checkbox" name="consent" required><span>Acepto el tratamiento de mis datos para valorar mi solicitud, contactarme y gestionar mi participación en los encuentros. <a href="./legal.html#privacidad">Privacidad</a> *</span></label></div><div class="ancho"><button class="btn btn-p" type="submit">Solicitar participación</button><p class="aviso" role="status"></p></div></form></div></details><div class="form-caja">
 <div id="f-encaje" style="margin-bottom:24px">
 <h3 style="margin:0 0 10px">Antes de comenzar</h3>
 <p>Guatemala Tech Leaders España reúne a profesionales de origen guatemalteco que residen en España para compartir experiencias, conocimiento y generar nuevas oportunidades de colaboración.</p>
@@ -167,7 +167,7 @@
 (function(){
 const form=document.getElementById('form-participacion');
 const residencia=form.querySelector('input[name="residencia"]'),radios=Array.from(document.querySelectorAll('input[name="encaje-residencia"]')),fuera=document.getElementById('f-fuera');
-const eventoElegido=new URLSearchParams(location.search).get('e');form.querySelectorAll('input[name="encuentros"]').forEach(c=>{if(c.dataset.ev===eventoElegido)c.checked=true;});
+const eventoElegido=new URLSearchParams(location.search).get('e');document.querySelectorAll('[data-ret]').forEach(c=>{if(c.dataset.ret===eventoElegido)c.checked=true;});form.querySelectorAll('input[name="encuentros"]').forEach(c=>{if(c.dataset.ev===eventoElegido)c.checked=true;});
 const caja=form.closest('.form-caja'),progreso=caja.querySelector('.progreso'),pasos=Array.from(form.querySelectorAll('[data-paso]')),eventos=Array.from(form.querySelectorAll('input[name="encuentros"]')),aviso=form.querySelector('.aviso');
 let actual=0;
 function encaja(){return radios.some(r=>r.value==="si"&&r.checked)&&residencia.value==="España";}
