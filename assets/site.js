@@ -79,7 +79,7 @@ document.querySelectorAll('[data-compartir]').forEach(btn => {
 const ETIQUETAS = {
   nombre: 'Nombre y apellidos', email: 'Correo electrónico', telefono: 'Teléfono',
   cargo: 'Cargo o función', organizacion: 'Empresa o institución', ciudad: 'Ciudad',
-  area: 'Área tecnológica', perfil: 'Perfil o trayectoria profesional', vinculo: 'Situación profesional actual', residencia: 'País de residencia actual', consent: 'Consentimiento', modalidad: 'Modalidad preferida',
+  area: 'Área tecnológica', perfil: 'Perfil o trayectoria profesional', vinculo: 'Vinculación profesional con la tecnología', residencia: 'País de residencia actual', consent: 'Consentimiento', modalidad: 'Modalidad preferida',
   origen: 'Origen guatemalteco', aporte: 'Qué le gustaría aportar o llevarse',
   conocido: 'Cómo ha conocido la iniciativa', referencia: 'Referencia', encuentros: 'Encuentros',
   persona: 'Persona propuesta', proponente: 'Propuesta por', motivo: 'Motivo', mensaje: 'Mensaje',
