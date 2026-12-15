@@ -589,3 +589,20 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .encuentro-detalle .ficha-otros .otro:hover{background:#ffffff0d}
 @media(max-width:900px){.encuentro-detalle .ficha-heroe-int{grid-template-columns:1fr;gap:26px;padding-top:36px;padding-bottom:44px}.encuentro-detalle .ficha-reloj{max-width:460px;width:100%}.encuentro-detalle .ficha-datos{grid-template-columns:1fr}.encuentro-detalle .ficha-nota{align-items:flex-start;flex-direction:column}.encuentro-detalle .sec{padding:48px 0}}
 @media(max-width:480px){.encuentro-detalle .ficha-acciones .btn{font-size:14px;padding:11px 14px}.encuentro-detalle .ficha-cuenta{gap:5px}.encuentro-detalle .ficha-reloj{padding:16px}.encuentro-detalle .ficha-datos>div{padding:20px}.encuentro-detalle .ficha-nota .btn{width:100%}}
+
+/* Q Chilero kit */
+.qchilero{scroll-margin-top:90px}
+.qchilero-intro{display:grid;grid-template-columns:1.6fr 1fr;gap:32px;align-items:center;margin-bottom:28px}
+.qchilero-intro .entrada{color:var(--tinta);margin:14px 0 8px}
+.qchilero-intro p:last-child{color:var(--suave);margin:0}
+.qchilero-sello{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 20px;gap:10px;background:#fff;border:1px solid var(--linea);border-radius:14px}
+.qchilero-sello b{color:var(--tinta);font-size:20px;line-height:1.2}.qchilero-sello span{font-size:14px;color:var(--suave)}
+.qchilero-pautas{background:white;border:1px solid var(--linea);border-left:4px solid var(--azul);border-radius:12px;padding:24px 28px;color:var(--suave)}
+.qchilero h3{font-size:22px;color:var(--tinta);margin:0 0 10px}.qchilero-pautas ul{padding-left:22px;margin:12px 0}.qchilero-pautas li{margin:6px 0}.qchilero-pautas p:last-child{margin-bottom:0}
+.qchilero-sub{margin:36px 0 18px}.qchilero-sub p{margin:0;color:var(--suave)}
+.qchilero-imagenes,.qchilero-enlaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.qchilero-imagenes>div{min-width:0;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.qchilero-imagenes canvas{display:block;width:auto;max-width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:4px;margin:auto}
+.qchilero-imagenes p{font-size:14px;color:var(--suave);margin:0;text-align:center}.qchilero-imagenes button:disabled{opacity:.55}
+.qchilero-enlaces{margin-top:30px}.qchilero-enlaces .qchilero-link{color:var(--azul);font-weight:650;margin-top:auto}
+@media(max-width:900px){.qchilero-intro{grid-template-columns:1fr}.qchilero-imagenes,.qchilero-enlaces{grid-template-columns:1fr}.qchilero-imagenes canvas{max-height:280px}.qchilero-pautas{padding:20px}.qchilero-sello{padding:22px}}

@@ -10,7 +10,7 @@
       <div class="botones ficha-acciones">
         <a class="btn btn-b" data-e="apuntate" href="./apuntate.html?e=__ID__">Solicitar participación</a>
         <details class="cal" data-e="cal"><summary class="btn btn-c">+ Calendario</summary><div class="cal-menu"><a data-e="g" href="__G__" target="_blank" rel="noopener">Google Calendar</a><a data-e="o" href="__O__" target="_blank" rel="noopener">Outlook</a><a data-e="i" href="__I__" download>Apple / otro (.ics)</a></div></details>
-      </div>
+      <a class="btn btn-c" href="#q-chilero-kit">Q Chilero kit</a></div>
     </div>
     <div class="ficha-reloj" data-e="reloj" hidden>
       <p class="ficha-reloj-eti" data-e="estado">Faltan</p>
@@ -25,7 +25,7 @@
 </section>
 <div class="faja" aria-hidden="true"></div>
 <section class="sec ficha-proposito"><div class="wrap dos-a">
-  <div><span class="antetitulo">Qué nos reúne</span><h2 class="grande">Una conversación entre pares.</h2></div>
+  <div><span class="antetitulo">Qué nos reúne</span><h2 class="grande">__PROPOSITO__</h2></div>
   <div><p class="entrada" data-e="enfoque">__ENFOQUE__</p><p>Un espacio para conversar desde nuestra experiencia profesional, escuchar otras perspectivas y compartir conocimiento, con confianza y sin ponencias comerciales ni grabaciones.</p></div>
 </div></section>
 <section class="sec sec-gris ficha-practica"><div class="wrap">
@@ -39,10 +39,20 @@
 </div></section>
 <section class="sec" data-e="lecturas" hidden><div class="wrap"><div class="intro-sec"><h2 class="grande">Para llegar con contexto.</h2></div><ul class="lecturas"></ul></div></section>
 <section class="sec" data-e="aliados" hidden><div class="wrap"><div class="intro-sec"><h2 class="grande">Instituciones que acompañan.</h2></div><ul class="aliados"></ul></div></section>
-<section class="sec ficha-comparte"><div class="wrap dos-a">
-  <div><span class="antetitulo">Muchas formas de sumar</span><h2 class="grande">¿Conoces a alguien?</h2></div>
-  <div><p class="entrada">Estés donde estés, puedes contribuir haciendo llegar este encuentro a un profesional de origen guatemalteco que ya reside en España y tiene trayectoria tecnológica.</p><div class="botones"><a class="btn btn-p" href="./invita.html">Ayuda a descubrir talento</a><a class="btn btn-s" data-e="kit" href="./kit.html?e=__ID__">Kit de difusión</a></div></div>
-</div></section>
+<section class="sec sec-gris qchilero" id="q-chilero-kit" aria-labelledby="qchilero-titulo">
+<div class="wrap">
+<div class="qchilero-intro"><div><span class="antetitulo">Recursos para compartir</span><h2 class="grande" id="qchilero-titulo">Q Chilero kit</h2><p class="entrada">Material para ayudarte a difundir este encuentro.</p><p>Imágenes y mensajes listos para compartir, tanto a título personal como desde una empresa, universidad, comunidad o institución.</p></div><div class="qchilero-sello"><img src="./assets/img/mark.svg" alt="" width="58" height="58"><b>Guatemala Tech Leaders España</b><span>Talento TI made in Guatemala en España</span></div></div>
+<div class="qchilero-pautas"><h3>Cómo usar este material</h3><p>Puedes utilizar, compartir y adaptar los textos a tu voz. También puedes incorporar el nombre o logotipo de tu organización, si tienes autorización para usarlo.</p><ul><li>Mantén visible y legible la identidad original de Guatemala Tech Leaders España, sin modificar ni ocultar su símbolo.</li><li>Conserva las fechas, los enlaces y los datos esenciales del encuentro.</li><li>Utiliza el material de forma coherente con el propósito de la iniciativa. Compartirlo no implica una alianza o patrocinio oficial.</li></ul><p>Gracias por ayudarnos a descubrir el talento chapín que ya forma parte del ecosistema tecnológico español.</p></div>
+<div class="qchilero-sub"><h3>Creatividades listas para compartir</h3><p>Descarga las imágenes originales, sin necesidad de añadir tu nombre o el de una institución.</p></div>
+<div class="qchilero-imagenes"><div><canvas data-formato="linkedin" width="1200" height="627" aria-label="Creatividad LinkedIn del encuentro"></canvas><p>LinkedIn · 1200 × 627</p><button class="btn btn-s" data-descargar="linkedin" type="button" disabled>Descargar PNG</button></div><div><canvas data-formato="cuadrado" width="1080" height="1080" aria-label="Creatividad Cuadrada del encuentro"></canvas><p>Cuadrada · 1080 × 1080</p><button class="btn btn-s" data-descargar="cuadrado" type="button" disabled>Descargar PNG</button></div><div><canvas data-formato="historia" width="1080" height="1920" aria-label="Creatividad Historias del encuentro"></canvas><p>Historias · 1080 × 1920</p><button class="btn btn-s" data-descargar="historia" type="button" disabled>Descargar PNG</button></div></div>
+<p class="aviso" id="qchilero-aviso" role="status"></p>
+<div class="qchilero-sub"><h3>Mensajes para tu red</h3><p>Copia el texto que mejor se adapte a tu canal y personalízalo si lo deseas.</p></div>
+<div class="piezas qchilero-textos" id="piezas"></div>
+<div class="qchilero-enlaces">
+<a class="recurso" data-e="kit" href="./kit.html?e=__ID__"><b>Personalizar material</b><span>Añade el nombre y logotipo autorizado de tu organización en el kit completo.</span><span class="qchilero-link">Abrir kit completo →</span></a>
+<a class="recurso" href="./assets/cal/encuentro-__ID__.ics" download><b>Guardar la fecha</b><span>Archivo de calendario compatible con Outlook, Apple y otros.</span><span class="qchilero-link">Descargar .ics ↓</span></a>
+<a class="recurso" href="./invita.html"><b>Ayuda a descubrir talento</b><span>Comparte la iniciativa con alguien que ya reside en España y tiene trayectoria tecnológica.</span><span class="qchilero-link">Compartir →</span></a>
+</div><noscript><p>Activa JavaScript para descargar las imágenes o copiar los mensajes.</p></noscript></div></section>
 <section class="sec sec-marino ficha-otros"><div class="wrap">
   <div class="intro-sec"><h2 class="grande">Calendario 2027</h2></div>
   <div class="otros" data-e="otros">__OTROS__</div>

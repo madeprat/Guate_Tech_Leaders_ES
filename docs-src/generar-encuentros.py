@@ -37,12 +37,12 @@ for m in re.finditer(r'Object\.assign\(EVENTOS\["(\d{4}-\d{2})"\],\s*\{(.*?)\}\)
     semana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][datetime.date.fromisoformat(d['fecha']).weekday()]
     cuando = f"{semana} {ante} · 19:00 (hora peninsular española) · Madrid y online"
     otros = ''.join(f'<a class="otro" href="./encuentro-{k}.html"><span class="eti">{html.escape(o["dia"] + " de " + o["mes"] + " de " + o["anio"])}</span><b>{html.escape(o["lema"])}</b><span>Ver encuentro →</span></a>' for k, o in registros.items() if k != id_)
-    valores = {'ID': id_, 'TEMA': d['lema'], 'ENTRADA': d['entrada'], 'ENFOQUE': d['enfoque'] or d['entrada'], 'CUANDO': cuando, 'G': cal[id_]['g'], 'O': cal[id_]['o'], 'I': cal[id_]['i']}
+    valores = {'PROPOSITO': '¿Qué onda vos?' if id_ == '2027-03' else 'Una conversación entre pares.', 'ID': id_, 'TEMA': d['lema'], 'ENTRADA': d['entrada'], 'ENFOQUE': d['enfoque'] or d['entrada'], 'CUANDO': cuando, 'G': cal[id_]['g'], 'O': cal[id_]['o'], 'I': cal[id_]['i']}
     cuerpo = plantilla
     for k, v in valores.items():
         cuerpo = cuerpo.replace('__' + k + '__', html.escape(v))
     cuerpo = cuerpo.replace('__OTROS__', otros)
     p = pie.replace('Encuentros abiertos, presenciales y online.', 'Encuentros presenciales y online, previa confirmación.').replace('<script src="./assets/site.js" defer></script>',
-                    '<script src="./assets/aliados.js" defer></script>\n<script src="./assets/site.js" defer></script>\n<script src="./assets/encuentro.js" defer></script>')
+                    '<script src="./assets/aliados.js" defer></script>\n<script src="./assets/site.js" defer></script>\n<script src="./assets/encuentro.js" defer></script>\n<script src="./assets/kit.js" defer></script>')
     (raiz / f'encuentro-{id_}.html').write_text(h + cuerpo + p, encoding='utf-8')
     print('encuentro-' + id_ + '.html')

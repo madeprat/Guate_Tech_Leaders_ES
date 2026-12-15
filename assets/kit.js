@@ -5,6 +5,8 @@
 
   const $ = s => document.querySelector(s);
   const claves = Object.keys(EVENTOS);
+  const ficha = document.querySelector('main[data-encuentro]');
+  const soloDifusion = !!(ficha && ficha.querySelector('#q-chilero-kit'));
   const estado = { ev: null, inst: '', logo: null, momento: 'antes', asis: '', temas: '' };
 
   /* --- Encuentro por defecto: el próximo que no ha pasado --- */
@@ -12,13 +14,14 @@
   estado.ev = claves.find(k => EVENTOS[k].fecha >= hoy) || claves[claves.length - 1];
   const pe = new URLSearchParams(location.search).get('e');
   if (pe && EVENTOS[pe]) estado.ev = pe;
+  if (soloDifusion) estado.ev = ficha.dataset.encuentro;
 
   const sel = $('#k-ev');
-  sel.innerHTML = claves.map(k => {
+  if (sel) { sel.innerHTML = claves.map(k => {
     const e = EVENTOS[k];
     return `<option value="${k}">${cap(e.orden)} encuentro · ${e.dia} de ${e.mes} de ${e.anio}</option>`;
   }).join('');
-  sel.value = estado.ev;
+  sel.value = estado.ev; }
 
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function semana(e) {
@@ -48,6 +51,16 @@
     };
   }
 
+  function personales() {
+    const d = datos(), e=d.e, url=SITIO+'encuentro-'+estado.ev+'.html';
+    const fecha=e.dia+' de '+e.mes+' de '+e.anio+' · 19:00 (hora peninsular española) · Madrid y online';
+    const perfil='profesionales de origen guatemalteco que ya residen en España y cuentan con trayectoria tecnológica';
+    return [
+      {eti:'WhatsApp',titulo:'Para amigos y contactos',texto:'¿Conoces a alguien de origen guatemalteco que ya resida en España y tenga experiencia en tecnología? Comparto este encuentro de Guatemala Tech Leaders España: '+e.lema+'\n'+fecha+'\n¡Hazle llegar la iniciativa!\n'+url},
+      {eti:'LinkedIn',titulo:'Publicación personal',texto:'A quienes pueda interesar o conozcan a alguien con este perfil: '+perfil+'.\n\n'+e.lema+' · Guatemala Tech Leaders España\n'+fecha+'\nParticipación gratuita, previa solicitud y confirmación.\n\n'+url+'\n\n#502tech34 #TalentoTecnológico'},
+      {eti:'Correo',titulo:'Para compartir con alguien',ancha:true,texto:'Hola:\n\nComparto un encuentro de Guatemala Tech Leaders España para '+perfil+'.\n\n'+e.lema+'\n'+fecha+'\n\nSi conoces a alguien con este perfil, puedes hacerle llegar esta información.\n'+url+'\n\nUn saludo.'}
+    ];
+  }
   /* --- Textos --- */
   function piezas() {
     const d = datos();
@@ -172,7 +185,7 @@ ${firma}`
   function pintarTextos() {
     const caja = $('#piezas');
     caja.innerHTML = '';
-    piezas().forEach(p => {
+    (soloDifusion ? personales() : (!estado.inst.trim() && estado.momento === 'antes' ? [...personales(), ...piezas().filter(p=>p.borrador)] : piezas())).forEach(p => {
       const el = document.createElement('div');
       el.className = 'pieza' + (p.ancha ? ' ancha' : '');
       el.innerHTML = `<div class="pieza-cab"><div><span class="eti">${p.eti}</span><h3></h3></div>${p.borrador ? '<span class="borrador">Borrador · validar antes de publicar</span>' : ''}</div><pre></pre><button class="btn btn-s" type="button">Copiar</button><p class="aviso" role="status"></p>`;
@@ -237,7 +250,7 @@ ${firma}`
     texto(c, 'Talento TI made in Guatemala en España', x + 84 * u, y + 62 * u, { peso: 500, px: 22 * u, color: '#9cc3f0' });
   }
   function bloqueInst(c, x, y, u, alinear) {
-    const nombre = estado.inst.trim() || EVENTOS[estado.ev].anfitrion;
+    const nombre = estado.inst.trim() || (soloDifusion ? '' : EVENTOS[estado.ev].anfitrion);
     if (!estado.logo && !nombre) return;
     const derecha = alinear === 'right';
     texto(c, 'CON', x, y, { peso: 700, px: 20 * u, color: '#9cc3f0', esp: 3 * u, alinear });
@@ -274,7 +287,7 @@ ${firma}`
         texto(c, e.mes, pad + dw + 26 * u, 300 * u, { peso: 700, px: 62 * u });
         texto(c, e.anio, pad + dw + 26 * u, 370 * u, { peso: 500, px: 62 * u, color: '#cfe1f6' });
         texto(c, `${cap(semana(e))} · 19:00 · ${d.lugarCorto} y online`, pad, 440 * u, { peso: 500, px: 30 * u, color: '#cfe1f6' });
-        texto(c, `${SITIO.replace('https://', '')}apuntate`, pad, h - fh - 40 * u, { peso: 600, px: 24 * u, color: '#9cc3f0' });
+        texto(c, `${SITIO.replace('https://', '')}apuntate.html`, pad, h - fh - 40 * u, { peso: 600, px: 24 * u, color: '#9cc3f0' });
       } else {
         texto(c, 'Gracias.', pad - 4 * u, 330 * u, { peso: 800, px: 140 * u });
         texto(c, `A quienes vinieron al ${d.orden} encuentro.`, pad, 400 * u, { peso: 500, px: 32 * u, color: '#cfe1f6' });
@@ -302,7 +315,7 @@ ${firma}`
     }
     const yInst = historia ? y0 + 830 * u : h - fh - 190 * u;
     bloqueInst(c, pad, yInst, u, 'left');
-    const enlace = despues ? SITIO.replace('https://', '').replace(/\/$/, '') : `${SITIO.replace('https://', '')}apuntate`;
+    const enlace = despues ? SITIO.replace('https://', '').replace(/\/$/, '') : `${SITIO.replace('https://', '')}apuntate.html`;
     texto(c, enlace, historia ? pad : w - pad, h - fh - (historia ? 200 : 46) * u, { peso: 600, px: 28 * u, color: '#9cc3f0', alinear: historia ? 'left' : 'right' });
   }
 
@@ -313,11 +326,11 @@ ${firma}`
     const cv = document.querySelector(`canvas[data-formato="${b.dataset.descargar}"]`);
     const a = document.createElement('a');
     a.download = `guatemala-tech-leaders-${estado.ev}-${estado.momento}-${b.dataset.descargar}.png`;
-    a.href = cv.toDataURL('image/png');
-    a.click();
+    try { a.href = cv.toDataURL('image/png'); a.click(); } catch(err) { const av=$('#qchilero-aviso'); if(av)av.textContent='No se ha podido generar la imagen. Puedes abrir el kit completo.'; else window.alert('No se ha podido generar la imagen.'); }
   }));
 
   /* --- Controles --- */
+  if (!soloDifusion) {
   sel.addEventListener('change', () => { estado.ev = sel.value; pintar(); });
   $('#k-inst').addEventListener('input', ev => { estado.inst = ev.target.value; pintar(); });
   $('#k-asis').addEventListener('input', ev => { estado.asis = ev.target.value; pintarTextos(); });
@@ -338,8 +351,9 @@ ${firma}`
   const m = new URLSearchParams(location.search).get('m');
   if (m === 'despues') document.querySelector('[data-momento="despues"]').click();
 
+  }
   pintarTextos();
-  const listo = () => pintarImagenes();
+  const listo = () => { pintarImagenes(); document.querySelectorAll('[data-descargar]').forEach(b=>b.disabled=false); };
   Promise.all([
     document.fonts ? document.fonts.load(`800 100px ${F}`) : null,
     document.fonts ? document.fonts.load(`500 100px ${F}`) : null,
