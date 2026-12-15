@@ -465,3 +465,6 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .opciones.dos-op{grid-template-columns:repeat(2,1fr)}
 @media (max-width:720px){.opciones.dos-op{grid-template-columns:1fr}}
 [hidden]{display:none !important}
+.tres.cuatro{grid-template-columns:repeat(4,1fr);gap:32px}
+@media (max-width:900px){.tres.cuatro{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.tres.cuatro{grid-template-columns:1fr}}

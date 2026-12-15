@@ -13,7 +13,8 @@ Las primeras líneas de `assets/site.js` contienen el correo de contacto, el Lin
 - `index.html`: portada y encuentros 2027.
 - `apuntate.html`: inscripción a los encuentros.
 - `la-iniciativa.html`, `posicion.html`: qué es y por qué hace falta.
-- `instituciones.html`: cómo sumarse como institución (formas, qué recibe, reglas, pasos y formulario).
+- `instituciones.html`: cómo sumarse como institución (formas de colaborar, formulario y enlace a los términos).
+- `assets/docs/terminos-colaboracion.pdf`: términos de colaboración descargables (principios, formas, qué recibe la institución, cómo se trabaja y ficha de colaboración). Se genera desde `docs-src/terminos-colaboracion.html` con `python3 docs-src/generar-pdf.py`.
 - `kit.html`: kit de difusión. Genera en el navegador los textos (LinkedIn, WhatsApp, correo, crónica, notas de prensa) y las imágenes (1200 × 627, 1080 × 1080, 1080 × 1920) de cada encuentro, antes y después. Admite `?e=2027-03` para elegir encuentro y `?m=despues` para abrir la parte posterior.
 - `legal.html`: aviso legal y privacidad (incluye fotografías e instituciones).
 - `participar.html`, `prerreserva.html` y `la-mesa.html`: solo redirigen a las páginas actuales.
@@ -28,5 +29,7 @@ Las primeras líneas de `assets/site.js` contienen el correo de contacto, el Lin
 **Confirmar la sede o el anfitrión de un encuentro.** En `assets/eventos.js`, rellenar `sede` (por ejemplo, `"la sede de la institución en Madrid"`) y `anfitrion` (nombre de la institución) en la línea del encuentro. El kit y las notas de prensa se actualizan solos. Revisar también el texto «sede por confirmar» de los enlaces de calendario y los `.ics`.
 
 **Añadir una institución que acompaña.** Con su visto bueno por escrito: subir el logo a `assets/img/aliados/` y añadir una línea en `assets/aliados.js`. Aparece sola en la portada y en `instituciones.html`. Para retirarla, borrar la línea.
+
+**Cambiar los términos de colaboración.** Editar `docs-src/terminos-colaboracion.html`, subir la versión del pie y regenerar el PDF.
 
 **Cambiar las fechas de un encuentro.** Están en `index.html`, `apuntate.html`, `instituciones.html`, `assets/eventos.js` y `assets/cal/`.
