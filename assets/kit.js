@@ -52,7 +52,7 @@
   function piezas() {
     const d = datos();
     const firma = `Contacto: Madelaine Castro · ${CONFIG.email}`;
-    const sobre = 'Sobre Guatemala Tech Leaders España\nIniciativa independiente y sin ánimo de lucro que reúne a profesionales tecnológicos de origen guatemalteco en España. Encuentros abiertos, gratuitos, presenciales y online. No está vinculada oficialmente a ninguna administración española ni guatemalteca.';
+    const sobre = 'Sobre Guatemala Tech Leaders España\nIniciativa independiente y sin ánimo de lucro que reúne a profesionales tecnológicos de origen guatemalteco que residen en España. Encuentros gratuitos, presenciales y online, previa solicitud y confirmación. No está vinculada oficialmente a ninguna administración española ni guatemalteca.';
     const acoge = d.anfitrion ? `${d.anfitrion} acoge el encuentro en su sede. ` : '';
     const acompana = d.inst && d.inst !== d.anfitrion ? `${d.inst} acompaña este encuentro.` : '';
 
@@ -67,7 +67,7 @@ El ${d.fechaLarga}, a las 19:00, profesionales de origen guatemalteco que lidera
 
 Una conversación entre pares sobre inteligencia artificial, ciberseguridad, datos y lo que está cambiando la tecnología. Sin ventas y sin grabaciones.
 
-Si trabajas en tecnología en España y tienes raíces guatemaltecas, o conoces a alguien que encaje, la inscripción es gratuita:
+Si resides en España, tienes raíces guatemaltecas y experiencia tecnológica, puedes solicitar tu participación gratuita. Si conoces a alguien con este perfil, comparte el enlace:
 ${d.url}
 
 #TalentoTI #Guatemala #Tecnología #España`
@@ -75,7 +75,7 @@ ${d.url}
         {
           eti: 'WhatsApp', titulo: 'Mensaje corto',
           texto:
-`¿Conoces a alguien de origen guatemalteco que trabaje en tecnología en España? El ${d.fechaCorta} a las 19:00 es el ${d.orden} encuentro de Guatemala Tech Leaders España, ${d.lugar} y online. Gratis, con inscripción: ${d.url}`
+`¿Conoces a alguien de origen guatemalteco que resida en España y tenga trayectoria tecnológica? El ${d.fechaCorta} a las 19:00 es el ${d.orden} encuentro de Guatemala Tech Leaders España, ${d.lugar} y online. Participación gratuita, previa solicitud y confirmación: ${d.url}`
         },
         {
           eti: 'Correo o boletín', titulo: 'Para tu equipo o tu red', ancha: true,
@@ -84,11 +84,11 @@ ${d.url}
 
 ${d.inst ? `Desde ${d.inst} queremos compartir una convocatoria que acompañamos.` : 'Os comparto una convocatoria que puede interesar a alguien de vuestro entorno.'}
 
-Guatemala Tech Leaders España reúne a profesionales de origen guatemalteco que dirigen, fundan, investigan o invierten en tecnología en España. Su ${d.orden} encuentro es el ${d.fechaLarga}, a las 19:00, ${d.lugar} y también online.
+Guatemala Tech Leaders España reúne a profesionales de origen guatemalteco que residen en España y cuentan con experiencia en tecnología. Su ${d.orden} encuentro es el ${d.fechaLarga}, a las 19:00, ${d.lugar} y también online.
 
 Es una conversación entre pares: en qué está cada uno, qué está cambiando la tecnología y cómo apoyarse. Gratuita, sin ventas y sin grabaciones.
 
-Si os encaja a vosotros o a alguien que conozcáis, la inscripción está aquí:
+Si residís en España, tenéis raíces guatemaltecas y experiencia tecnológica, podéis solicitar participar. Si conocéis a alguien con ese perfil, compartid el enlace:
 ${d.url}`
         },
         {
@@ -98,13 +98,13 @@ ${d.url}`
 
 Profesionales tecnológicos de origen guatemalteco se reúnen en Madrid
 
-Madrid, ${d.publicado}. Guatemala Tech Leaders España celebra el ${d.fechaLarga}, a las 19:00, su ${d.orden} encuentro, ${d.lugar} y abierto también online. La iniciativa reúne a profesionales de origen guatemalteco que dirigen, fundan, investigan o invierten en tecnología en España.
+Madrid, ${d.publicado}. Guatemala Tech Leaders España celebra el ${d.fechaLarga}, a las 19:00, su ${d.orden} encuentro, ${d.lugar} y abierto también online. La iniciativa reúne a profesionales de origen guatemalteco que residen en España y cuentan con experiencia en tecnología.
 
 El encuentro es una conversación entre pares sobre lo que está cambiando la tecnología en la vida cotidiana, como la inteligencia artificial, la ciberseguridad o los datos, y sobre cómo apoyarse en lo profesional. No hay ponencias comerciales y las sesiones no se graban.
 ${(acoge + acompana).trim() ? '\n' + (acoge + acompana).trim() + '\n' : ''}
 «Nuestro origen nos une. Lo que nos hace distintos nos hace crecer», resume Madelaine Castro, impulsora de la iniciativa, directiva en una compañía líder del sector de la ciberseguridad y coautora del SMBoK.
 
-La participación es gratuita, con inscripción previa en ${d.url}. Los encuentros de ${d.e.anio} son ${d.todas}.
+La participación es gratuita, para profesionales de origen guatemalteco residentes en España con trayectoria tecnológica, previa solicitud y confirmación en ${d.url}. Los encuentros de ${d.e.anio} son ${d.todas}.
 
 ${sobre}
 
@@ -145,7 +145,7 @@ ${enlaceSig}
 
 El ${d.fechaLarga}, ${cuantos} de origen guatemalteco que trabajan en tecnología en España se reunieron en ${d.lugarCorto} y online.${temas} Fue una conversación entre pares, sin ponencias ni grabaciones: lo que se dijo se queda en la mesa.
 ${(acoge + acompana).trim() ? '\n' + (acoge + acompana).trim().replace('acoge el encuentro', 'acogió el encuentro').replace('acompaña este encuentro', 'acompañó el encuentro') + '\n' : ''}
-${proximo} La inscripción es gratuita: ${enlaceSig}`
+${proximo} La solicitud de participación es gratuita: ${enlaceSig}`
       },
       {
         eti: 'Prensa', titulo: 'Nota de prensa · después', ancha: true, borrador: true,
@@ -160,7 +160,7 @@ El encuentro siguió el formato de la iniciativa: una conversación entre pares,
 
 «Nuestro origen nos une. Lo que nos hace distintos nos hace crecer», recuerda Madelaine Castro, impulsora de la iniciativa.
 
-${proximo} La participación es gratuita, con inscripción en ${enlaceSig}.
+${proximo} La participación es gratuita, previa solicitud y confirmación en ${enlaceSig}.
 
 ${sobre}
 

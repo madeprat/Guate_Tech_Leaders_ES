@@ -31,7 +31,7 @@ if (hamb && menu) {
 
 /* --- Compartir --- */
 const TEXTO_COMPARTIR =
-  "Talento TI made in Guatemala en España. Encuentros abiertos en 2027 (18 de marzo, 17 de junio y 16 de diciembre), en Madrid y online. Me he acordado de ti:";
+  "Talento TI made in Guatemala en España. Encuentros para profesionales de origen guatemalteco que ya residen en España, en 2027 (18 de marzo, 17 de junio y 16 de diciembre), en Madrid y online. Me he acordado de ti:";
 
 function avisar(msg, ambito) {
   (ambito ? ambito.querySelectorAll('.aviso') : document.querySelectorAll('.aviso')).forEach(el => {
@@ -76,7 +76,7 @@ document.querySelectorAll('[data-compartir]').forEach(btn => {
 const ETIQUETAS = {
   nombre: 'Nombre y apellidos', email: 'Correo electrónico', telefono: 'Teléfono',
   cargo: 'Cargo o función', organizacion: 'Empresa o institución', ciudad: 'Ciudad',
-  area: 'Área tecnológica', perfil: 'Perfil o trayectoria profesional', vinculo: 'Trayectoria profesional en España', consent: 'Consentimiento', modalidad: 'Modalidad preferida',
+  area: 'Área tecnológica', perfil: 'Perfil o trayectoria profesional', vinculo: 'Situación profesional actual', residencia: 'País de residencia actual', consent: 'Consentimiento', modalidad: 'Modalidad preferida',
   origen: 'Origen guatemalteco', aporte: 'Qué le gustaría aportar o llevarse',
   conocido: 'Cómo ha conocido la iniciativa', referencia: 'Referencia', encuentros: 'Encuentros',
   persona: 'Persona propuesta', proponente: 'Propuesta por', motivo: 'Motivo', mensaje: 'Mensaje',
