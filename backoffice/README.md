@@ -42,3 +42,23 @@ Panel web privado, aprobación y confirmación automáticas, gestión de formula
 - En Gestionar implementaciones, edita la implementación existente y selecciona Nueva versión; mantén ejecutar como propietario y acceso Cualquier usuario. Verifica que la URL /exec no cambia.
 - El aviso es independiente del acuse al participante. El registro queda almacenado incluso si el aviso falla; revisa Comunicaciones. No se envían avisos retrospectivos ni al repetir una referencia ya procesada. El envío no tiene garantía de entrega y comparte cuota con los acuses.
 - Para habilitar el acuse al participante, ejecuta activarAcuses solo tras comprobar las condiciones de privacidad, cuota y controles antispam; haz una nueva inscripción controlada. Las solicitudes anteriores requieren confirmación manual.
+
+## Backoffice privado V1.1
+ 
+### Actualizar el proyecto existente (no crear otro libro)
+ 
+1. Entra en Apps Script con la cuenta oficial. En el proyecto 502 Tech 34 Registro, sustituye Code.gs (o Registro.gs) por el contenido actual de Registro.gs. Crea un archivo de script **Admin** y pega Admin.gs. Crea un archivo HTML **Backoffice** y pega Backoffice.html. Guarda los tres archivos juntos.
+2. En Propiedades del script, mantén SHEET_ID, configura ADMIN_EMAIL con la cuenta oficial y mantén SEND_ACK=false durante las pruebas. No ejecutar instalarRegistro de nuevo.
+3. Ejecuta probarAvisoAdministrador desde el editor y verifica el aviso en ambos buzones y la fila Comunicaciones. Si la propia cuenta no recibe/reenvía el mensaje, revisar Gmail y cuota; no asumir que el aviso se entregó.
+4. Actualiza la implementación pública existente con **Nueva versión**, conservando su URL /exec y acceso Cualquier usuario. Verifica GET y una prueba de inscripción controlada.
+5. Crea una implementación ADICIONAL de aplicación web, con descripción **Backoffice privado**, Ejecutar como Yo (502tech34@gmail.com), Quién tiene acceso **Solo yo**. Abre esa nueva URL /exec añadiendo ?admin=1. No reemplaces la URL pública con esta URL privada.
+6. Comprueba que el panel carga con la cuenta oficial y que una ventana privada sin iniciar sesión, o una cuenta distinta, no puede acceder a la ruta admin (incluida la URL pública con ?admin=1). El código exige tanto usuario activo como efectivo iguales al propietario; si Google no expone el usuario activo, el acceso falla de forma cerrada.
+7. Prueba un alta manual ficticia, validación y confirmación de estado, sin enviar correo real. Borra exclusivamente las filas de prueba, incluidas las relacionadas en Solicitudes, Profesionales, Inscripciones y Auditoria. Prueba el envío con un correo controlado antes de habilitar los acuses.
+ 
+### Operación diaria
+- Alta manual: conserva fecha original, referencia, canal y evidencia de consentimiento. No inventes datos que falten. No guarda el texto completo del correo ni envía correo al guardar. Si el encuentro no consta, deja sin seleccionar: no se genera inscripción hasta tener información suficiente. Se reutiliza una ficha por email; los datos nuevos quedan en Solicitudes y no sobrescriben silenciosamente la ficha.
+- Profesionales: validar o dejar pendiente. Inscripciones: confirmar, lista de espera, no admitir o cancelar. Confirmar exige perfil validado, evidencia de consentimiento y modalidad. El envío del correo de confirmación es una acción separada y explícita; se registra en Comunicaciones.
+- Para completar una ficha o modalidad, usa Sheets de forma controlada. Si falta un encuentro, registra una nueva solicitud manual cuando exista evidencia, con su referencia propia. Si falta acreditar consentimiento, incorpora la evidencia mediante una nueva solicitud manual documentada; no marques como acreditado sin evidencia.
+- Configuración: activar/desactivar avisos al buzón oficial y acuses a participantes; los cambios no generan correos retrospectivos. El panel muestra la cuota de MailApp.
+- Se conserva el formato y las ocho pestañas existentes. No se guardan datos personales en GitHub. El código de administración es público, pero el despliegue y el libro son privados. No habilitar otros administradores sin revisar autenticación y permisos.
+- Limitaciones: no hay transacciones de base de datos, ni importación automática de Gmail, ni editor de perfil completo, ni gestión de asistentes o instituciones desde la interfaz, ni reintentos automáticos de correo. Si una importación manual queda parcial, revisar el registro antes de repetir. La puesta en producción exige pruebas desde la cuenta propietaria; revisión de RGPD y antispam previa a difusión masiva.
