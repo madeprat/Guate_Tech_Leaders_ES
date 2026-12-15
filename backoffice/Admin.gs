@@ -192,3 +192,52 @@ function adminAcreditarConsentimiento(ref,evidencia){
   return true;
  });
 }
+
+/* V1.5: comunicaciones deliberadas, con trazabilidad y protección contra repetición. */
+function adminEnviarComunicacion_(ss,key,tipo,message){
+ const comm=ss.getSheetByName('Comunicaciones');
+ if(rows_(comm).some(r=>String(r[1])===String(key)&&r[2]===tipo&&['Enviado','En curso','Resultado incierto'].includes(r[3])))throw Error('Ya consta un intento de envío. Revisa Comunicaciones antes de repetir.');
+ if(MailApp.getRemainingDailyQuota()<1)throw Error('Cuota de correo agotada.');
+ const n=append_(comm,[new Date(),key,tipo,'En curso']);SpreadsheetApp.flush();
+ try{MailApp.sendEmail(message);comm.getRange(n,4).setValue('Enviado');return true;}
+ catch(e){comm.getRange(n,4).setValue('Resultado incierto');throw Error('No se pudo verificar el envío. Revisa el buzón antes de repetir.');}
+}
+function adminEnviarNoAdmision(id,alcance){
+ return adminBloqueo_(ss=>{
+  const people=rows_(ss.getSheetByName('Profesionales')),ins=rows_(ss.getSheetByName('Inscripciones')),req=rows_(ss.getSheetByName('Solicitudes')),comm=rows_(ss.getSheetByName('Comunicaciones'));
+  const attempted=r=>['Enviado','En curso','Resultado incierto'].includes(r[3]);
+  let p,ref,events=[],tipo;
+  if(alcance==='perfil'){
+   p=people.find(r=>r[0]===id);
+   if(!p||p[11]!=='No admitido')throw Error('Primero registra la decisión de no admitir el perfil.');
+   if(ins.some(r=>r[1]===id&&r[5]==='Confirmada'))throw Error('Hay plazas confirmadas; resuelve esas plazas antes de comunicar una no admisión general.');
+   const rr=req.filter(r=>r[6]===id&&r[4]==='Procesada');
+   if(!rr.length)throw Error('No consta una solicitud recibida.');
+   ref=String(rr[rr.length-1][0]);tipo='No admisión de perfil';
+  }else if(alcance==='encuentro'){
+   const i=ins.find(r=>r[0]===id);
+   if(!i||i[5]!=='No admitida')throw Error('Primero registra la no admisión de la plaza.');
+   p=people.find(r=>r[0]===i[1]);
+   if(!p||!req.some(r=>r[0]===i[7]&&r[6]===i[1]&&r[4]==='Procesada'))throw Error('No consta una solicitud vinculada.');
+   if(p[11]==='No admitido'||comm.some(r=>r[1]===p[0]&&r[2]==='No admisión de perfil'&&attempted(r)))throw Error('Gestiona la respuesta general del perfil para evitar mensajes contradictorios.');
+   const ev=eventoId_(i[2]);if(!ev)throw Error('Encuentro no identificado.');
+   events=[ev];ref=String(i[7]);tipo='No admisión de plaza';
+  }else throw Error('Alcance no válido.');
+  const email=String(p[3]||'');if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email))throw Error('Correo no válido.');
+  return adminEnviarComunicacion_(ss,id,tipo,correoParticipante_('rechazo',email,String(p[2]),ref,events,''));
+ });
+}
+function adminEnviarAcuse(ref){
+ return adminBloqueo_(ss=>{
+  const sh=ss.getSheetByName('Solicitudes'),rr=rows_(sh),i=rr.findIndex(r=>r[0]===ref),r=rr[i];
+  if(!r||r[4]!=='Procesada')throw Error('No consta una solicitud procesada.');
+  if(['Enviado','En curso','Resultado incierto'].includes(String(r[5])))throw Error('Ya consta un intento de acuse.');
+  const p=rows_(ss.getSheetByName('Profesionales')).find(x=>x[0]===r[6]);
+  if(!p||['No admitido','Baja'].includes(p[11]))throw Error('No procede un acuse para este perfil.');
+  if(!adminConsentimiento_(r,rows_(ss.getSheetByName('Auditoria'))))throw Error('Acredita primero el consentimiento de esta solicitud.');
+  const d=adminJson_(r[7]),events=Array.isArray(d.encuentros)?d.encuentros:[],email=String(r[2]);
+  if(email.toLowerCase()!==String(p[3]).toLowerCase())throw Error('Revisa el correo de la solicitud.');
+  const message=correoParticipante_('acuse',email,String(p[2]),String(ref),events,String(d.modalidad||''));
+  adminEnviarComunicacion_(ss,ref,'Acuse de recibo',message);sh.getRange(i+2,6).setValue('Enviado');return true;
+ });
+}
