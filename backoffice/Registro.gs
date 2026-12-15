@@ -11,6 +11,8 @@ const GTL = {
     Encuentros: ['ID','Nombre','Fecha','Estado'],
     Solicitudes: ['Referencia','Fecha','Email','Huella','Estado proceso','Estado acuse','ID profesional','Datos JSON'],
     Instituciones: ['ID','Institución','Contacto','Email','Estado','Notas'],
+    SolicitudesInstitucionales: ["Referencia","Fecha","Institución","Contacto","Cargo","Email","Formas","Mensaje","Consentimiento","Huella","Estado","ID institución","Acuse"],
+    FichasColaboracion: ["ID","ID institución","Contacto","Cargo","Email","Formas","Encuentros","Sede","Publicación nombre y logo","Evidencia autorización","Aporta institución","Aporta iniciativa","Conformidad institución","Fecha institución","Conformidad iniciativa","Fecha iniciativa","Evidencia acuerdo","Estado","Próxima acción","Fecha próxima acción","Actualización"],
     Colaboradores: ['ID profesional','Tipo','Estado','Notas'],
     Comunicaciones: ['Fecha','Referencia','Tipo','Estado'],
     Auditoria: ['Fecha','Referencia','Acción']
@@ -60,7 +62,7 @@ function doGet(e) {
     try{exigirAdmin_();return HtmlService.createHtmlOutputFromFile('Backoffice').setTitle('502 Tech 34 · Gestión privada');}
     catch(err){return json_({ok:false,code:'ACCESS_DENIED'});}
   }
-  return json_({service:'502tech34-registro',version:'1.0'});
+  return json_({service:'502tech34-registro',version:'1.0',instituciones:PropertiesService.getScriptProperties().getProperty('INST_READY')==='true'});
 }
 function valid_(p) {
   function field(k,max,req) {const v=String(p[k]||'').trim();if((req&&!v)||v.length>max)throw Error('INVALID');return v;}
@@ -87,6 +89,7 @@ function rows_(sh){
 }
 function hash_(value){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value).map(x=>('0'+((x+256)%256).toString(16)).slice(-2)).join('');}
 function doPost(e) {
+  if(e&&e.parameter&&e.parameter.tipo==='institucion')return registrarInstitucion_(e);
   let d;
   try {if(!e || !e.postData || e.postData.length>12000)throw Error('INVALID');d=valid_(e.parameter||{});}catch(err){return json_({ok:false,code:'INVALID'});}
   const props=PropertiesService.getScriptProperties(), lock=LockService.getScriptLock();
@@ -139,14 +142,14 @@ function doPost(e) {
 function activarAcuses(){exigirAdmin_();PropertiesService.getScriptProperties().setProperty('SEND_ACK','true');}
 function desactivarAcuses(){exigirAdmin_();PropertiesService.getScriptProperties().setProperty('SEND_ACK','false');}
 
-function avisarAdmin_(props,ss,comm,ref){
+function avisarAdmin_(props,ss,comm,ref,clase){
   const to=String(props.getProperty('ADMIN_EMAIL')||'').trim();
   if(!to)return;
   let state='No enviado: cuota o error';
   try {
     if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to))state='Configuración no válida';
     else if(MailApp.getRemainingDailyQuota()>0){
-      MailApp.sendEmail({to:to,subject:'502 Tech 34 · Nueva solicitud · '+ref,body:'Se ha registrado una nueva solicitud de participación.\n\nReferencia: '+ref+'\nRevisa el registro privado en Google Sheets: '+ss.getUrl()+'\n\nEste aviso no confirma la participación.',name:'502 Tech 34',replyTo:GTL.owner});
+      MailApp.sendEmail({to:to,subject:'502 Tech 34 · Nueva solicitud · '+ref,body:'Se ha registrado una nueva solicitud '+(clase==='institucional'?'de colaboración institucional':'de participación')+'.\n\nReferencia: '+ref+'\nRevisa el registro privado en Google Sheets: '+ss.getUrl()+'\n\nEste aviso no confirma la participación.',name:'502 Tech 34',replyTo:GTL.owner});
       state='Enviado';
     }
   }catch(err){}
@@ -233,4 +236,55 @@ function probarCorreosComunidad(){
   const m=correoParticipante_(tipo,GTL.owner,'Madelaine','PRUEBA-COMUNIDAD',['2027-03'],'Según el día');
   m.subject='[PRUEBA '+tipo+'] '+m.subject;MailApp.sendEmail(m);
  });
+}
+
+/* Registro institucional y fichas: tablas separadas del registro profesional. */
+const GTL_INST_CONSENT='Acepto que estos datos se usen solo para hablar de la colaboración.';
+const GTL_FORMAS=['Conectar','Colaborar','Acoger un encuentro'];
+function prepararInstituciones(){
+ exigirAdmin_();const props=PropertiesService.getScriptProperties(),ss=SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  ['SolicitudesInstitucionales','FichasColaboracion'].forEach(name=>{
+   const sh=ss.getSheetByName(name)||ss.insertSheet(name),h=GTL.sheets[name];
+   if(!sh.getLastRow()){sh.getRange(1,1,1,h.length).setValues([h]).setBackground('#123A63').setFontColor('#ffffff').setFontWeight('bold');sh.setFrozenRows(1);sh.setColumnWidths(1,h.length,165);}
+   else if(JSON.stringify(sh.getRange(1,1,1,h.length).getValues()[0])!==JSON.stringify(h))throw Error('Cabecera inesperada en '+name);
+  });
+  props.setProperty('INST_READY','true');return ss.getUrl();
+ }finally{lock.releaseLock();}
+}
+function validarInstitucion_(p){
+ function f(k,max,req){const v=String(p[k]||'').trim();if((req&&!v)||v.length>max)throw Error('INVALID');return v;}
+ const d={ref:f('referencia',40,true),organizacion:f('organizacion',160,true),nombre:f('nombre',120,true),cargo:f('cargo',120,true),email:f('email',160,true).toLowerCase(),formas:[...new Set(f('formas',100,true).split(',').map(x=>x.trim()))].sort(),mensaje:f('mensaje',1500,false),consent:f('consent',200,true)};
+ if(p.website||p.tipo!=='institucion'||!/^INST-[A-HJ-NP-Z2-9]{4,24}$/.test(d.ref)||!(/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/).test(d.email)||!d.formas.length||d.formas.some(x=>!GTL_FORMAS.includes(x))||d.consent!==GTL_INST_CONSENT)throw Error('INVALID');
+ return d;
+}
+function registrarInstitucion_(e){
+ const props=PropertiesService.getScriptProperties();if(props.getProperty('INST_READY')!=='true')return json_({ok:false,code:'NOT_READY'});
+ let d;try{if(!e.postData||e.postData.length>12000)throw Error('INVALID');d=validarInstitucion_(e.parameter||{});}catch(err){return json_({ok:false,code:'INVALID'});}
+ const lock=LockService.getScriptLock();if(!lock.tryLock(12000))return json_({ok:false,code:'BUSY'});
+ try{
+  const ss=SpreadsheetApp.openById(props.getProperty('SHEET_ID')),sh=ss.getSheetByName('SolicitudesInstitucionales'),comm=ss.getSheetByName('Comunicaciones'),audit=ss.getSheetByName('Auditoria'),now=new Date(),h=hash_(JSON.stringify(d)),all=rows_(sh);
+  const old=all.find(r=>r[0]===d.ref);if(old)return old[9]===h?json_({ok:true,referencia:d.ref}):json_({ok:false,code:'REFERENCE_CONFLICT'});
+  const recent=all.filter(r=>r[1] instanceof Date&&now-r[1]<3600000);
+  if(recent.length>=25||recent.filter(r=>r[5]===d.email).length>=3)return json_({ok:false,code:'RATE_LIMIT'});
+  const n=append_(sh,[d.ref,now,d.organizacion,d.nombre,d.cargo,d.email,d.formas.join(', '),d.mensaje,d.consent,h,'Recibida','','Desactivado']);
+  SpreadsheetApp.flush();append_(audit,[now,d.ref,'Solicitud institucional recibida']);
+  if(props.getProperty('SEND_ACK')==='true'){
+   let state='No enviado: cuota o error',log=0;
+   try{if(MailApp.getRemainingDailyQuota()>0){
+    const m=correoInstitucion_(d);log=append_(comm,[now,d.ref,'Acuse institucional','En curso']);sh.getRange(n,13).setValue('En curso');SpreadsheetApp.flush();
+    try{MailApp.sendEmail(m);state='Enviado';}catch(err){state='Resultado incierto';}
+   }}catch(err){if(log)state='Resultado incierto';}
+   if(log)comm.getRange(log,4).setValue(state);else append_(comm,[now,d.ref,'Acuse institucional',state]);sh.getRange(n,13).setValue(state);
+  }
+  try{avisarAdmin_(props,ss,comm,d.ref,'institucional');}catch(err){}
+  return json_({ok:true,referencia:d.ref});
+ }catch(err){return json_({ok:false,code:'SERVER_ERROR'});}finally{lock.releaseLock();}
+}
+function correoInstitucion_(d){
+ const esc=htmlCorreo_,nom=nombreCorreo_(d.nombre),saludo=nom?'¡Hola, '+nom+'!':'¡Hola!',url=GTL.site+'kit.html',intro='Gracias por el interés de '+d.organizacion+' en 502 Tech 34. Hemos recibido vuestra propuesta.',next='Nos pondremos en contacto para concretar juntos la colaboración. Mientras tanto, tenéis a vuestra disposición los recursos de difusión.';
+ const body=saludo+'\n\n'+intro+'\n'+next+'\n\nQ Chilero kit: '+url+'\n\nReferencia: '+d.ref+'\n502 Tech 34';
+ const html='<div lang="es" style="background:#edf2f7;padding:24px 8px;font:16px/1.5 Arial,sans-serif;color:#233b50"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:auto;background:white;border:1px solid #d5e0eb"><tr><td style="background:#0a2240;padding:24px;color:white"><strong style="font-size:27px">502 <span style="color:#9cc3f0">Tech 34</span></strong><br>Guatemala Tech Leaders España</td></tr><tr><td style="padding:0;line-height:0;background:#c4161c"><img src="cid:faja502" alt="" width="620" height="22" style="display:block;width:100%;height:22px;border:0"></td></tr><tr><td style="padding:26px"><div style="font-size:12px;color:#245d96;font-weight:bold">PROPUESTA RECIBIDA</div><h1 style="font-size:28px;color:#0a2240">¡Construyamos juntos!</h1><p><strong>'+esc(saludo)+'</strong></p><p>'+esc(intro)+'</p><p>'+esc(next)+'</p><p><a href="'+esc(url)+'" style="display:inline-block;background:#164a8a;color:white;padding:11px 17px;text-decoration:none;border-radius:5px;font-weight:bold">Explorar Q Chilero kit</a></p><p>Un saludo,<br><strong>502 Tech 34</strong></p><p style="font-size:13px;color:#607487">Referencia: '+esc(d.ref)+'</p></td></tr></table></div>';
+ return {to:d.email,subject:'502 Tech 34 · Gracias por vuestra propuesta',body,htmlBody:html,inlineImages:{faja502:Utilities.newBlob(Utilities.base64Decode(GTL_FAJA_PNG),'image/png','faja502.png')},name:'502 Tech 34',replyTo:GTL.owner};
 }
