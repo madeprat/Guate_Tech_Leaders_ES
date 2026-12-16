@@ -61,14 +61,15 @@
     <nav id="menu" aria-label="Navegación principal"><a href="./index.html#encuentros">Encuentros</a><a href="./la-iniciativa.html">La iniciativa</a><a href="./instituciones.html">Instituciones</a><a class="n-cta" href="./apuntate.html">Apúntate</a></nav>
   </div>
 </header>
-<main id="principal" class="inscripcion">
-<section class="heroe-pag"><div class="wrap"><span class="antetitulo">502tech34 · Colaboración individual</span><h1 class="titular">Hagamos que suceda.</h1><p class="entrada">Desde Guatemala, España o donde estés. Elegí cómo querés sumar.</p><div class="botones"><a class="btn btn-b" href="#colaborar">Quiero colaborar</a></div></div></section>
-<section class="sec" id="colaborar"><div class="wrap"><div class="intro-sec"><h2 class="grande">¿Qué te gustaría hacer?</h2><p>Podés colaborar sin participar en los encuentros. Primero nos conocemos y acordamos una tarea concreta.</p></div>
-<div class="form-caja"><form class="form" data-tipo="colaborador" data-asunto="Propuesta de colaboración individual · 502 Tech 34">
-<div><label for="c-nombre">Nombre y apellidos *</label><input id="c-nombre" name="nombre" autocomplete="name" maxlength="120" required></div>
+<main id="principal" class="colaboracion">
+<section class="heroe"><div class="wrap heroe-pag"><span class="antetitulo">502tech34 · Colaboración individual</span><h1 class="titular">Hagamos que suceda.</h1><p class="entrada">Desde Guatemala, España o donde estés. Elegí cómo querés sumar.</p><div class="botones"><a class="btn btn-b" href="#colaborar">Quiero colaborar</a></div></div></section>
+<div class="faja" aria-hidden="true"></div>
+<section class="sec sec-gris" id="colaborar" aria-labelledby="colaborar-titulo"><div class="wrap" style="max-width:820px"><div class="intro-sec"><span class="antetitulo">Hay muchas formas de sumar</span><h2 class="grande" id="colaborar-titulo">¿Qué te gustaría hacer?</h2><p>Elegí lo que te interesa. Primero nos conocemos y acordamos una tarea concreta.</p></div>
+<div class="form-caja"><form class="form" method="post" data-tipo="colaborador" data-asunto="Propuesta de colaboración individual · 502 Tech 34">
+<div><label for="c-nombre">Nombre y apellidos *</label><input id="c-nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required></div>
 <div><label for="c-email">Correo electrónico *</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
-<div><label for="c-pais">País de residencia *</label><input id="c-pais" name="pais" placeholder="Guatemala, España..." maxlength="80" required></div>
-<div><label for="c-perfil">Perfil profesional o LinkedIn (opcional)</label><input id="c-perfil" name="perfil" maxlength="500"></div>
+<div><label for="c-pais">País de residencia *</label><input id="c-pais" name="pais" type="text" autocomplete="country-name" placeholder="Guatemala, España..." maxlength="80" required></div>
+<div><label for="c-perfil">Perfil profesional o LinkedIn (opcional)</label><input id="c-perfil" name="perfil" type="text" maxlength="500"></div>
 <fieldset class="ancho"><legend>¿Cómo querés colaborar? *</legend><div class="check">
 <label><input type="checkbox" name="misiones" value="Difusión e identificación de talento"><span><b>Difusión e identificación de talento</b> · Compartir el Q Chilero kit y hacer presentaciones.</span></label>
 <label><input type="checkbox" name="misiones" value="Diseño y comunicación"><span><b>Diseño y comunicación</b> · Crear materiales y contenidos.</span></label>
@@ -80,8 +81,8 @@
 <div class="ancho"><label for="c-aporte">¿Qué podés aportar? *</label><textarea id="c-aporte" name="aporte" maxlength="800" required placeholder="Contanos qué te gustaría hacer y tu disponibilidad."></textarea></div>
 <div class="ancho"><p><b>Nuestros principios.</b> Sin captación comercial, académica o de personal para fines propios; confidencialidad y privacidad; independencia, sin agenda política ni exclusividad institucional.</p><label class="consent"><input type="checkbox" name="principios" required><span>Comparto y respeto los <a href="./la-iniciativa.html">principios de la iniciativa</a>. *</span></label></div>
 <div class="ancho"><p class="solicitud-nota" style="font-size:13px;color:var(--suave);margin:0 0 8px"><strong>Responsable:</strong> Madelaine Castro · 502 Tech 34. Tratamos tus datos con tu consentimiento para gestionar esta solicitud, mediante servicios de Google que pueden implicar tratamiento fuera del EEE. No cedemos directorios a aliados. Puedes retirar tu consentimiento y ejercer tus derechos en <a href="mailto:502tech34@gmail.com">502tech34@gmail.com</a>. <a href="./legal.html#privacidad">Más información</a>.</p><label class="consent"><input type="checkbox" name="consent" required><span>Acepto el tratamiento de mis datos para valorar y coordinar mi colaboración. <a href="./legal.html#colaboracion-individual">Privacidad</a> *</span></label></div>
-<div class="ancho"><button class="btn btn-p" type="submit">Quiero sumar</button><p class="aviso" role="status"></p><p class="solicitud-nota">La colaboración se acuerda personalmente. No implica una plaza en los encuentros.</p></div>
-</form></div><p>¿Solo querés compartir la iniciativa? <a class="enlace" href="./kit.html">Explorá el Q Chilero kit</a>. No hace falta registrarse.</p><p>¿Querés asistir? <a class="enlace" href="./apuntate.html">Solicitá participación</a>.</p></div></section></main>
+<div class="ancho"><button class="btn btn-p" type="submit" disabled>Quiero sumar</button><p class="aviso" role="status"></p><p class="solicitud-nota">La colaboración se acuerda personalmente. No implica una plaza en los encuentros.</p></div>
+<noscript><p class="ancho">Para enviar el formulario, activa JavaScript o <a href="mailto:502tech34@gmail.com">escribinos por correo</a>.</p></noscript></form></div><div class="colabora-nota"><p>¿Solo querés compartir la iniciativa? <a class="enlace" href="./kit.html">Explorá el Q Chilero kit</a>. No hace falta registrarse.</p><p>¿Querés asistir? <a class="enlace" href="./apuntate.html">Solicitá participación</a>.</p></div></div></section></main>
 <footer class="pie-sitio">
   <div class="wrap">
     <div class="pie-rej">
@@ -120,5 +121,5 @@
 </footer>
 <script src="./assets/eventos.js" defer></script>
 <script src="./assets/site.js" defer></script>
-<script>(function(){const e=new URLSearchParams(location.search).get('e'),s=document.getElementById('c-evento');if(e&&Array.from(s.options).some(o=>o.value===e))s.value=e;})();</script>
+<script>(function(){const e=new URLSearchParams(location.search).get('e'),s=document.getElementById('c-evento');if(e&&Array.from(s.options).some(o=>o.value===e))s.value=e;document.addEventListener('DOMContentLoaded',()=>{if(typeof confirmar==='function')document.querySelector('form[data-tipo="colaborador"] button[type="submit"]').disabled=false;});})();</script>
 </body></html>
