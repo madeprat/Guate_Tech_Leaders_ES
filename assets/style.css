@@ -606,3 +606,16 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 .qchilero-imagenes p{font-size:14px;color:var(--suave);margin:0;text-align:center}.qchilero-imagenes button:disabled{opacity:.55}
 .qchilero-enlaces{margin-top:30px}.qchilero-enlaces .qchilero-link{color:var(--azul);font-weight:650;margin-top:auto}
 @media(max-width:900px){.qchilero-intro{grid-template-columns:1fr}.qchilero-imagenes,.qchilero-enlaces{grid-template-columns:1fr}.qchilero-imagenes canvas{max-height:280px}.qchilero-pautas{padding:20px}.qchilero-sello{padding:22px}}
+
+/* Secondary returning-participant access and individual collaboration. */
+.retorno-acceso{margin:24px 0 0;text-align:center;color:var(--suave);font-size:15px}
+.retorno-acceso>summary{cursor:pointer;display:inline-block;padding:8px 0;list-style:none}
+.retorno-acceso>summary::-webkit-details-marker{display:none}
+.retorno-acceso>summary::after{content:" +";color:var(--azul);font-weight:700}
+.retorno-acceso[open]>summary::after{content:" −"}
+.retorno-acceso .retorno-caja{margin-top:14px;text-align:left}
+.colaboracion .form-caja .form{margin-top:0}
+.colaboracion .form input[type=text],.colaboracion .form input[type=email]{min-width:0}
+.colaboracion .check input{flex:0 0 18px}
+.colabora-nota{margin-top:24px;text-align:center;color:var(--suave);font-size:15px}
+.colabora-nota p{margin:8px 0}
